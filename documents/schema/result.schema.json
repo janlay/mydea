@@ -1,0 +1,190 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Mydea query result item",
+  "description": "One item of a query result. A query result is an array of these items (or `{ items, next }`). A query function that has no map must return items of this shape. Use _mydea.mediaItem or _mydea.youtubeItem to build them.",
+  "type": "object",
+  "required": [
+    "id",
+    "type",
+    "title",
+    "mediaType",
+    "link"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "type": {
+      "type": "string",
+      "description": "Source label. Default \"url\"."
+    },
+    "tmdbId": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "imdbId": {
+      "type": "string"
+    },
+    "tvdbId": {
+      "type": "string"
+    },
+    "letterboxId": {
+      "type": "string"
+    },
+    "tomatoId": {
+      "type": "string"
+    },
+    "doubanId": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "originalTitle": {
+      "type": "string"
+    },
+    "tagline": {
+      "type": "string"
+    },
+    "poster": {
+      "type": "string",
+      "description": "Absolute HTTPS image address."
+    },
+    "backdrop": {
+      "type": "string"
+    },
+    "releaseDate": {
+      "type": "string",
+      "description": "YYYY, YYYY-MM-DD or ISO 8601."
+    },
+    "airDate": {
+      "type": "string",
+      "description": "Set for an episode only."
+    },
+    "mediaType": {
+      "enum": [
+        "movie",
+        "tv",
+        "episode",
+        "season",
+        "video"
+      ]
+    },
+    "adult": {
+      "type": "boolean"
+    },
+    "genreIds": {
+      "type": "array",
+      "items": {
+        "type": "integer"
+      }
+    },
+    "originalLanguage": {
+      "type": "string"
+    },
+    "popularity": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "video": {
+      "type": "boolean"
+    },
+    "voteCount": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "originCountry": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "contentRating": {
+      "type": "string"
+    },
+    "rating": {
+      "type": "string"
+    },
+    "ratingSource": {
+      "type": "string"
+    },
+    "ratings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "source",
+          "value"
+        ],
+        "properties": {
+          "source": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "genreTitle": {
+      "type": "string"
+    },
+    "duration": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "description": "Seconds."
+    },
+    "durationText": {
+      "type": "string"
+    },
+    "link": {
+      "type": "string",
+      "description": "Address of the item page. Default: id."
+    },
+    "description": {
+      "type": "string"
+    },
+    "directors": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Director names in credit order, from the same response."
+    },
+    "cast": {
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+        "type": "string"
+      },
+      "description": "Cast names in billing order (10 at most), from the same response."
+    },
+    "videoUrl": {
+      "type": "string",
+      "description": "Stable media URL for a video query. Omit it for on-demand resolution."
+    },
+    "channelTitle": {
+      "type": "string"
+    },
+    "isWatched": {
+      "type": "boolean"
+    },
+    "viewOffset": {
+      "type": "integer",
+      "description": "Milliseconds."
+    }
+  },
+  "additionalProperties": true,
+  "$id": "https://mydea.janlay.com/documents/schema/result.schema.json"
+}

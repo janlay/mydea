@@ -1,0 +1,692 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Mydea service module manifest",
+  "description": "The declarations that the app reads from the exports of a module script (schemaVersion, meta, capabilities, description, title, config, queries, translation, signIn, blockRedirects, metadataIdentities), written as one JSON object. The app reads the exports, not this object.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "meta",
+    "queries",
+    "capabilities"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1,
+      "description": "Service contract version. Must be 1."
+    },
+    "meta": {
+      "$ref": "#/$defs/meta"
+    },
+    "capabilities": {
+      "$ref": "#/$defs/capabilities"
+    },
+    "description": {
+      "type": "string",
+      "description": "One-line text for the service list."
+    },
+    "title": {
+      "type": "string",
+      "description": "Display title. Default: meta.name."
+    },
+    "config": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/parameter"
+      },
+      "description": "Service settings that the user edits."
+    },
+    "queries": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/query"
+      }
+    },
+    "translation": {
+      "$ref": "#/$defs/translation"
+    },
+    "signIn": {
+      "$ref": "#/$defs/signIn"
+    },
+    "blockRedirects": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Hosts. A 3xx response that points to one of them is a block page of the site."
+    },
+    "metadataIdentities": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "tmdb",
+          "imdb",
+          "tvdb",
+          "trakt",
+          "douban",
+          "letterboxd",
+          "rottentomatoes"
+        ]
+      },
+      "description": "External identities that metadata handlers can look up. Empty means tmdb."
+    }
+  },
+  "$defs": {
+    "meta": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "version",
+        "domains"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Stable ID. It keys settings, storage, and cookie jars. Lower case."
+        },
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string",
+          "description": "Part of the query cache key. Change it when the request or the row shape changes."
+        },
+        "author": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string",
+          "description": "Site home page."
+        },
+        "icon": {
+          "type": "string",
+          "description": "Icon value (builtin:<name>, SF Symbol, emoji, http(s) URL, or gravatar:<email>)."
+        },
+        "domains": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "description": "Hosts that the module may call. A bare domain also allows its subdomains. \"*.example.com\" allows subdomains only."
+        },
+        "blockRedirects": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Optional block-redirect host list."
+        },
+        "requiresMetadataCompletion": {
+          "type": "boolean",
+          "description": "Default false."
+        },
+        "requiresCredential": {
+          "type": "boolean",
+          "description": "true: every query needs a credential. A query can override it. Default false."
+        },
+        "playsInBackground": {
+          "type": "boolean",
+          "description": "Honored only for services with a playback-source adapter (built-in YouTube)."
+        }
+      },
+      "additionalProperties": true
+    },
+    "capabilities": {
+      "type": "object",
+      "description": "Explicit capability map. Only named capabilities are enabled.",
+      "properties": {
+        "query": {
+          "type": "boolean"
+        },
+        "search": {
+          "type": "object",
+          "required": [
+            "query"
+          ],
+          "properties": {
+            "query": {
+              "type": "string",
+              "description": "ID (function name) of the search query in `queries`."
+            },
+            "type": {
+              "enum": [
+                "media",
+                "movie",
+                "tv",
+                "raw",
+                "youtube"
+              ],
+              "default": "media"
+            },
+            "requiresCredential": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "lookup": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "metadata": {
+          "type": "object",
+          "properties": {
+            "movie": {
+              "type": "string"
+            },
+            "series": {
+              "type": "string"
+            },
+            "seasons": {
+              "type": "string"
+            },
+            "season": {
+              "type": "string"
+            },
+            "identities": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "account": {
+          "type": "object",
+          "properties": {
+            "get": {
+              "type": "string"
+            },
+            "signIn": {},
+            "writeBack": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "activity": {
+          "type": "object",
+          "required": [
+            "watchlist",
+            "watched",
+            "push"
+          ],
+          "properties": {
+            "watchlist": {
+              "type": "string"
+            },
+            "watched": {
+              "type": "string"
+            },
+            "push": {
+              "type": "string"
+            },
+            "watching": {
+              "type": "string"
+            },
+            "seasons": {
+              "type": "boolean"
+            },
+            "incremental": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "subtitles": {
+          "type": "object",
+          "required": [
+            "search",
+            "fetch"
+          ],
+          "properties": {
+            "search": {
+              "type": "string"
+            },
+            "fetch": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "uses": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "tmdb",
+              "trakt",
+              "pms"
+            ]
+          },
+          "description": "Credential proxies the module is permitted to call."
+        },
+        "playback": {
+          "type": "object",
+          "required": [
+            "resolve"
+          ],
+          "properties": {
+            "resolve": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "parameter": {
+      "type": "object",
+      "required": [
+        "name",
+        "title",
+        "type"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "input",
+            "constant",
+            "enumeration",
+            "multi_select",
+            "people",
+            "count",
+            "page",
+            "offset",
+            "language",
+            "region",
+            "password",
+            "boolean",
+            "youtubeChannel",
+            "youtubePlaylist"
+          ]
+        },
+        "description": {
+          "type": "string"
+        },
+        "defaultValue": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "A number or boolean is read as its text. For a boolean parameter, only a JSON boolean is read."
+        },
+        "value": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "A number or boolean is read as its text. For a boolean parameter, only a JSON boolean is read."
+        },
+        "placeholder": {
+          "type": "string"
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "regexp": {
+          "type": "string"
+        },
+        "collapsed": {
+          "type": "boolean"
+        },
+        "hide": {
+          "type": "boolean"
+        },
+        "paste": {
+          "type": "boolean"
+        },
+        "icon": {
+          "type": "string",
+          "description": "An SF Symbol name, emoji, builtin:<name>, http(s) URL, or gravatar:<email>."
+        },
+        "shortcut": {
+          "type": "string",
+          "description": "Name of the parameter that this one writes its value into. A shortcut parameter is not sent to the script."
+        },
+        "lookup": {
+          "type": "string",
+          "description": "Named lookup in `capabilities.lookup` or function name that returns candidates."
+        },
+        "belongTo": {
+          "type": "object",
+          "required": [
+            "paramName",
+            "value"
+          ],
+          "properties": {
+            "paramName": {
+              "type": "string"
+            },
+            "value": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "placeholders": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "title",
+              "value"
+            ],
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "enumOptions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/enumOption"
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "enumOption": {
+      "type": "object",
+      "required": [
+        "title"
+      ],
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "A title of hyphens only is a separator line."
+        },
+        "value": {
+          "type": "string",
+          "description": "Default: title."
+        },
+        "isGroup": {
+          "type": "boolean",
+          "description": "true: a group header. Its value is not selectable."
+        },
+        "icon": {
+          "type": "string"
+        }
+      },
+      "patternProperties": {
+        "^@": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Availability condition. The key is @<parameter name>. The option shows only when that parameter has one of these values."
+        }
+      },
+      "additionalProperties": true
+    },
+    "filterField": {
+      "type": "object",
+      "required": [
+        "key",
+        "title",
+        "type"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "description": "Name of a property of the raw row."
+        },
+        "title": {
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "text",
+            "number",
+            "date",
+            "boolean"
+          ]
+        },
+        "description": {
+          "type": "string"
+        },
+        "valueSet": {
+          "enum": [
+            "language",
+            "country",
+            "contentRatingLimit"
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "query": {
+      "type": "object",
+      "required": [
+        "function",
+        "title"
+      ],
+      "properties": {
+        "function": {
+          "type": "string",
+          "description": "Name of the query function. It is the query ID."
+        },
+        "title": {
+          "type": "string",
+          "description": "Display title in the editor. Queries referenced by `capabilities.search` are hidden from the Collection editor."
+        },
+        "icon": {
+          "type": "string",
+          "description": "An SF Symbol name."
+        },
+        "description": {
+          "type": "string"
+        },
+        "resultType": {
+          "enum": [
+            "movie",
+            "tv",
+            "selected",
+            "mixed",
+            "youtube",
+            "libraries",
+            "video"
+          ]
+        },
+        "fixedLayout": {
+          "enum": [
+            "landscape",
+            "portrait"
+          ],
+          "description": "Fixed Collection layout. landscape: Backdrop Grid. portrait: Poster Grid. The editor shows no layout choice. Required when resultType is video."
+        },
+        "isPrivate": {
+          "type": "boolean",
+          "description": "true: the result depends on the signed-in user. Default false."
+        },
+        "requiresCredential": {
+          "type": "boolean",
+          "description": "Overrides meta.requiresCredential."
+        },
+        "preserveOrder": {
+          "type": "boolean",
+          "description": "true: keep the order of the rows. Default false."
+        },
+        "cacheTtlInDays": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Default cache time of a new Collection. 0 means no cache."
+        },
+        "map": {
+          "type": "string",
+          "description": "Name of a function that maps one row to items."
+        },
+        "params": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/parameter"
+          }
+        },
+        "filters": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/filterField"
+          }
+        },
+        "variables": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "title",
+              "param"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "param": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "defaultTitle": {
+          "type": "string",
+          "description": "Collection title template. A variable name starts with $."
+        },
+        "onSelect": {
+          "enum": [
+            "play",
+            "detail"
+          ],
+          "description": "Video queries play by default. Other queries open details."
+        }
+      },
+      "additionalProperties": true,
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "onSelect"
+            ],
+            "properties": {
+              "onSelect": {
+                "const": "play"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "resultType"
+            ],
+            "properties": {
+              "resultType": {
+                "const": "video"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "resultType"
+            ],
+            "properties": {
+              "resultType": {
+                "const": "video"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "fixedLayout"
+            ]
+          }
+        }
+      ]
+    },
+    "translation": {
+      "type": "object",
+      "description": "Key: the English text. Value: texts by locale tag. The tag \"*\" is the fallback.",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        }
+      }
+    },
+    "signIn": {
+      "type": "object",
+      "required": [
+        "url",
+        "cookieDomains",
+        "sessionCookies"
+      ],
+      "properties": {
+        "url": {
+          "type": "string",
+          "pattern": "^https://",
+          "description": "The sign-in page."
+        },
+        "cookieDomains": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "description": "Each one must contain a domain of meta.domains."
+        },
+        "sessionCookies": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "description": "Names of cookies that prove a session."
+        },
+        "clearDomains": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Sign-out clears site data of these domains. Default: cookieDomains."
+        },
+        "jar": {
+          "enum": [
+            "service",
+            "account"
+          ],
+          "default": "service"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "$id": "https://mydea.janlay.com/documents/schema/manifest.schema.json"
+}

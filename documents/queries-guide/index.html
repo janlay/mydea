@@ -1,0 +1,375 @@
+<!DOCTYPE html><html lang="en"><head><meta charSet="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="preload" as="image" href="/images/favicon.png"/><link rel="preload" as="image" href="/images/github-mark.png"/><link rel="stylesheet" href="/assets/index-CTERtbLs.css" data-rsc-css-href="/assets/index-CTERtbLs.css" data-precedence="vite-rsc/importer-resources"/><link rel="modulepreload" href="/assets/layout-segment-context-9cVg6tVY.js" crossorigin=""/><link rel="modulepreload" href="/assets/rolldown-runtime-S-ySWqyJ.js" crossorigin=""/><link rel="modulepreload" href="/assets/index-B2TGj3mm.js" crossorigin=""/><link rel="modulepreload" href="/assets/framework-CXnKph_e.js" crossorigin=""/><link rel="modulepreload" href="/assets/site-header-CP5G4vHH.js" crossorigin=""/><link rel="modulepreload" href="/assets/link-C3wgYZ1_.js" crossorigin=""/><title>Queries — Mydea Docs</title><meta name="description" content="Declare service queries, parameters, pagination, filters, map functions, lookups, title variables, and localization in Mydea extensions."/><meta name="keywords" content="Mydea,personal media workspace,Plex,Emby,Jellyfin,媒体播放器,macOS"/><meta property="og:title" content="Queries — Mydea Docs"/><meta property="og:description" content="Declare service queries, parameters, pagination, filters, map functions, lookups, title variables, and localization in Mydea extensions."/><meta property="og:url" content="https://mydea.janlay.com/documents/queries-guide/"/><meta property="og:type" content="article"/><meta property="article:modified_time" content="2026-12-19"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="Mydea — Discover, organize, play. All in one place"/><meta name="twitter:description" content="Build my own media universe"/><meta name="twitter:image" content="https://mydea.janlay.com/images/og.png"/><link rel="shortcut icon" href="https://mydea.janlay.com/images/favicon.png"/><link rel="icon" href="https://mydea.janlay.com/images/favicon.png"/><link rel="canonical" href="https://mydea.janlay.com/documents/queries-guide/"/><link rel="alternate" type="text/markdown" href="https://mydea.janlay.com/documents/queries-guide/index.md"/><meta name="theme-color" content="#f2f0e9"/><meta name="color-scheme" content="light"/><script>self.__VINEXT_RSC_PARAMS__={"slug":"queries-guide"}</script><script>self.__VINEXT_RSC_NAV__={"pathname":"/documents/queries-guide/","searchParams":[]}</script><link rel="modulepreload" href="/assets/index-B2TGj3mm.js" />
+</head><body><div class="edition docs-page locale-en"><header class="site-header"><a href="/" class="brand" aria-label="Mydea home"><span class="mark" aria-hidden="true"><img alt="" src="/images/favicon.png"/></span><span>Mydea</span></a><nav class="" aria-label="Primary navigation"><div class="nav-product"><a href="/" class="">Product</a><div class="nav-submenu"><a href="/#philosophy">Philosophy</a><a href="/#compose">Compose</a><a href="/#sources">Connections</a><a href="/#timeline">Time</a></div></div><a href="/agent-access/" class="">Agent Access</a><a href="/documents/" class="is-current">Documents</a><a href="/community/" class="">Community</a></nav><div class="header-actions"><a aria-label="GitHub" class="github-link" href="https://github.com/janlay/mydea-community" rel="noreferrer" target="_blank"><img alt="" src="/images/github-mark.png"/><span class="github-link__label">GitHub</span><span aria-hidden="true">↗</span></a><button aria-expanded="false" aria-label="Open navigation" class="menu-trigger" type="button"><span></span><span></span></button></div></header><main class="docs-main"><aside class="docs-sidebar" aria-label="Documentation contents"><span class="edition-label">CONTENTS</span><div class="docs-group"><span>Using Mydea</span><a href="/documents/installation/">Install Mydea</a><a href="/documents/quick-setup/">Quick setup</a><a href="/documents/customizing/">Customizing Mydea</a></div><div class="docs-group"><span>Making and sharing</span><a href="/documents/making-lists/">Make a List</a><a href="/documents/sharing-pages/">Share a Page</a><a href="/documents/submitting-to-community/">Submit to the Community</a><a href="/documents/subscribing-to-pages/">Subscribe to a Page</a></div><div class="docs-group"><span>Extension development</span><a href="/documents/extension-basics/">Extension development basics</a><a aria-current="page" href="/documents/queries-guide/">Queries</a><a href="/documents/search/">Search</a><a href="/documents/account-login/">Account login</a></div></aside><article class="docs-content"><nav aria-label="Breadcrumb" class="docs-crumbs"><ol><li><a href="/">Mydea</a></li><li><a href="/documents/">Docs</a></li><li aria-current="page">Queries</li></ol></nav><div class="docs-intro"><span class="edition-label">Extension development</span><h1>Queries</h1><p>Declare service queries, parameters, pagination, filters, map functions, lookups, title variables, and localization in Mydea extensions.</p><time dateTime="2026-12-19">Updated <!-- -->2026-12-19</time></div><nav aria-label="On this page" class="docs-toc"><span class="edition-label">On this page</span><ol><li><a href="#declare-a-query">Declare a query</a></li><li><a href="#parameters">Parameters</a></li><li class="is-sub"><a href="#types">Types</a></li><li class="is-sub"><a href="#options">Options</a></li><li><a href="#query-function">Query function</a></li><li><a href="#rows-and-the-map-step">Rows and the map step</a></li><li class="is-sub"><a href="#item-shape">Item shape</a></li><li><a href="#lookup-functions">Lookup functions</a></li><li><a href="#titles-with-variables">Titles with variables</a></li><li><a href="#localization">Localization</a></li><li><a href="#online-video">Online video</a></li></ol></nav><div class="docs-body"><p>A <strong>query</strong> is a service feed that a user can bind to a Collection. Each query declares a <code>function</code> name, <code>title</code>, optional parameters, filters, paging settings, and an optional <code>map</code> function, enabled via <code>capabilities.query = true</code>.</p>
+<p>The app calls the exported handler function with <code>(params, context)</code>. A query returns an array of row objects or a cursor page <code>{ items, next }</code>. An optional <code>map</code> function converts each row into one or more media items.</p>
+<p>See <a href="/documents/extension-basics/#module-structure">Extension development basics</a> for manifest rules and <a href="/documents/extension-basics/#network">the <code>_mydea</code> host API</a> for runtime helpers.</p>
+<h2 id="declare-a-query">Declare a query</h2>
+<p>Place query objects in <code>export const queries = [...]</code> and enable <code>query: true</code> in <code>export const capabilities</code>.</p>
+<pre><code class="language-js">export const queries = [
+  {
+    function: &quot;videos&quot;,
+    title: &quot;Videos&quot;,
+    icon: &quot;play.rectangle&quot;,
+    resultType: &quot;youtube&quot;,
+    preserveOrder: true,
+    map: &quot;mapItems&quot;,
+    params: [
+      {
+        name: &quot;sort_by&quot;,
+        title: &quot;Sort by&quot;,
+        type: &quot;enumeration&quot;,
+        enumOptions: [{ title: &quot;Best&quot;, value: &quot;&quot; }, { title: &quot;Newest&quot;, value: &quot;date&quot; }],
+      },
+      { name: &quot;page&quot;, title: &quot;Page&quot;, type: &quot;page&quot;, defaultValue: &quot;1&quot;, collapsed: true },
+      { name: &quot;page_size&quot;, title: &quot;Page Size&quot;, type: &quot;count&quot;, defaultValue: &quot;30&quot;, required: true, collapsed: true },
+    ],
+  },
+];
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>function</code></td>
+<td>Required. Name of the exported function and the query ID. Never rename it after release.</td>
+</tr>
+<tr>
+<td><code>title</code></td>
+<td>Required. Display name in the Collection editor. Queries referenced by <code>capabilities.search</code> are hidden from the editor automatically.</td>
+</tr>
+<tr>
+<td><code>icon</code></td>
+<td>An SF Symbol name (or icon value) for the query icon.</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>Help text shown in the editor.</td>
+</tr>
+<tr>
+<td><code>resultType</code></td>
+<td><code>movie</code>, <code>tv</code>, <code>mixed</code>, <code>video</code>, or <code>youtube</code> (<code>selected</code> and <code>libraries</code> are used by native services).</td>
+</tr>
+<tr>
+<td><code>fixedLayout</code></td>
+<td><code>landscape</code> (Backdrop Grid) or <code>portrait</code> (Poster Grid). Required for <code>video</code> queries. The Collection editor shows no layout choice for a query that sets it.</td>
+</tr>
+<tr>
+<td><code>onSelect</code></td>
+<td>For <code>video</code> queries, <code>play</code> (default) starts the player and <code>detail</code> opens the source detail.</td>
+</tr>
+<tr>
+<td><code>params</code></td>
+<td>Parameter definitions. See below.</td>
+</tr>
+<tr>
+<td><code>filters</code></td>
+<td>Filterable raw-row fields. See below.</td>
+</tr>
+<tr>
+<td><code>map</code></td>
+<td>Name of an exported function that maps one raw row to <code>MediaItem[]</code>.</td>
+</tr>
+<tr>
+<td><code>preserveOrder</code></td>
+<td><code>true</code> preserves the returned row order. Default <code>false</code>.</td>
+</tr>
+<tr>
+<td><code>isPrivate</code></td>
+<td><code>true</code> isolates raw query cache entries by Profile. Always set <code>true</code> for user-dependent queries. Default <code>false</code>.</td>
+</tr>
+<tr>
+<td><code>requiresCredential</code></td>
+<td><code>true</code> or <code>false</code>. Overrides <code>meta.requiresCredential</code> for this query.</td>
+</tr>
+<tr>
+<td><code>cacheTtlInDays</code></td>
+<td>Whole number (<code>&gt;= 0</code>). Default cache duration in days for a new Collection (<code>0</code> disables reload caching).</td>
+</tr>
+<tr>
+<td><code>variables</code>, <code>defaultTitle</code></td>
+<td>Parameter-driven title variables and template for new Collections.</td>
+</tr>
+</tbody>
+</table>
+<p>Invalid boolean or integer types in <code>isPrivate</code>, <code>requiresCredential</code>, <code>preserveOrder</code>, or <code>cacheTtlInDays</code> invalidate the module.</p>
+<h2 id="parameters">Parameters</h2>
+<p>A parameter object has the same schema in both <code>queries[].params</code> and service-level <code>config</code>:</p>
+<pre><code class="language-js">{
+  name: &quot;playlist&quot;,
+  title: &quot;Playlist&quot;,
+  type: &quot;input&quot;,
+  required: true,
+  paste: true,
+  placeholder: &quot;Playlist slug or URL&quot;,
+  lookup: &quot;playlistName&quot;,
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>Required. Key in the <code>params</code> object passed to the query function.</td>
+</tr>
+<tr>
+<td><code>title</code></td>
+<td>Required. Label shown to the user.</td>
+</tr>
+<tr>
+<td><code>type</code></td>
+<td>Required. See parameter types below.</td>
+</tr>
+<tr>
+<td><code>defaultValue</code></td>
+<td>Default value (<code>value</code> is an alias). Numbers and booleans are converted to strings unless the parameter type is <code>boolean</code>.</td>
+</tr>
+<tr>
+<td><code>required</code></td>
+<td><code>true</code> requires a non-empty value before saving. The parameter is always included in <code>params</code>.</td>
+</tr>
+<tr>
+<td><code>placeholder</code>, <code>description</code></td>
+<td>Hint text and help description.</td>
+</tr>
+<tr>
+<td><code>regexp</code></td>
+<td>Regular expression pattern that input must match.</td>
+</tr>
+<tr>
+<td><code>enumOptions</code></td>
+<td>Options for <code>enumeration</code> and <code>multi_select</code>.</td>
+</tr>
+<tr>
+<td><code>lookup</code></td>
+<td>Name in <code>capabilities.lookup</code> (or exported function name) that returns candidate suggestions.</td>
+</tr>
+<tr>
+<td><code>shortcut</code></td>
+<td>Name of another parameter whose value and display title this selector populates. Shortcut parameters are not passed to the query function.</td>
+</tr>
+<tr>
+<td><code>belongTo</code></td>
+<td><code>{ paramName, value: [...] }</code>. Shows this parameter only when <code>paramName</code> matches one of the listed values.</td>
+</tr>
+<tr>
+<td><code>hide</code></td>
+<td><code>true</code> hides the quick-filter control from the Collection header while keeping it in the editor.</td>
+</tr>
+<tr>
+<td><code>collapsed</code></td>
+<td><code>true</code> places the parameter inside the collapsed <code>More</code> section in the editor.</td>
+</tr>
+<tr>
+<td><code>paste</code></td>
+<td><code>true</code> adds a paste button next to text inputs.</td>
+</tr>
+<tr>
+<td><code>icon</code></td>
+<td>Icon value (<code>SF Symbol</code>, emoji, <code>builtin:&lt;name&gt;</code>, <code>http(s)://</code>, or <code>gravatar:&lt;email&gt;</code>). Parameters with an <code>icon</code> appear as quick-filter controls on the Collection header.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="types">Types</h3>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>input</code></td>
+<td>Free text.</td>
+</tr>
+<tr>
+<td><code>password</code></td>
+<td>Masked text for keys or tokens in <code>config</code>.</td>
+</tr>
+<tr>
+<td><code>constant</code></td>
+<td>Fixed value supplied by the module.</td>
+</tr>
+<tr>
+<td><code>enumeration</code></td>
+<td>Single selection from <code>enumOptions</code> or <code>lookup</code>.</td>
+</tr>
+<tr>
+<td><code>multi_select</code></td>
+<td>Multiple selections from <code>enumOptions</code>, passed as comma-separated values.</td>
+</tr>
+<tr>
+<td><code>boolean</code></td>
+<td>Switch passed as a JavaScript <code>boolean</code>.</td>
+</tr>
+<tr>
+<td><code>count</code></td>
+<td>Whole number (such as page size).</td>
+</tr>
+<tr>
+<td><code>page</code></td>
+<td>Page number for paged queries. Page size comes from the <code>count</code> parameter default (<code>20</code> if omitted).</td>
+</tr>
+<tr>
+<td><code>offset</code></td>
+<td>Zero-based item offset.</td>
+</tr>
+<tr>
+<td><code>people</code></td>
+<td>Person picker backed by a <code>lookup</code> handler. Stores the selected person ID as <code>value</code> and display name as <code>title</code>.</td>
+</tr>
+<tr>
+<td><code>language</code>, <code>region</code></td>
+<td>System-provided language or region picker.</td>
+</tr>
+<tr>
+<td><code>youtubeChannel</code>, <code>youtubePlaylist</code></td>
+<td>Account-backed YouTube shortcuts (for the built-in YouTube module).</td>
+</tr>
+</tbody>
+</table>
+<p>An unknown <code>type</code> invalidates the module.</p>
+<h3 id="options">Options</h3>
+<p>Each entry in <code>enumOptions</code> requires <code>title</code> (<code>value</code> defaults to <code>title</code> if omitted):</p>
+<ol>
+<li><code>isGroup: true</code> renders a non-selectable group header.</li>
+<li>A title consisting only of hyphens (such as <code>&quot;-&quot;</code>) renders a menu separator line.</li>
+<li><code>icon</code> adds an SF Symbol, emoji, or image icon (used for Collection header quick-filter buttons).</li>
+<li>A key starting with <code>@</code> adds a visibility condition: <code>&quot;@type&quot;: [&quot;movies&quot;]</code> shows the option only when parameter <code>type</code> equals <code>&quot;movies&quot;</code>.</li>
+</ol>
+<p>Mydea localizes option <code>title</code> values via <code>translation</code>, never <code>value</code>.</p>
+<h2 id="query-function">Query function</h2>
+<p>The host calls the exported query function with <code>(params, context)</code>:</p>
+<ul>
+<li><code>params</code>: Keys are parameter names. Values are strings except for <code>boolean</code> parameters (<code>true</code>/<code>false</code>).
+<ul>
+<li>Optional parameters with no value are omitted; check <code>params.name</code> before use.</li>
+<li><code>shortcut</code> parameters are excluded from <code>params</code>.</li>
+<li>Paging values are injected into <code>page</code>, <code>count</code>, <code>offset</code>, and <code>cursor</code> (when the previous response returned <code>{ items, next }</code>).</li>
+<li>A parameter named <code>language</code> receives the resolved metadata language when unset; <code>timezone</code> receives the device time zone when blank.</li>
+</ul>
+</li>
+<li><code>context</code>: <code>{ schemaVersion, callId, locale, signedIn?, deadlineMs }</code>.</li>
+</ul>
+<p>Return either an array of raw row objects or <code>{ items: [...], next: &quot;&lt;cursor&gt;&quot; }</code>:</p>
+<pre><code class="language-js">export async function videos(params, context) {
+  var p = params || {};
+  var size = Math.max(1, _mydea.intValue(p.page_size) || 30);
+  var page = Math.max(1, _mydea.intValue(p.page) || 1);
+  var url = &quot;https://example.com/api/list?offset=&quot; + (page - 1) * size + &quot;&amp;n=&quot; + size;
+  if (_mydea.text(p.sort_by)) url += &quot;&amp;sort=&quot; + encodeURIComponent(p.sort_by);
+  var response = await _mydea.http.get(url, { headers: { Accept: &quot;application/json&quot; } });
+  if (response.error) throw new Error(response.error);
+  if (response.statusCode !== 200 || !Array.isArray(response.data)) {
+    throw new Error(&quot;Example request failed&quot;);
+  }
+  return response.data;
+}
+</code></pre>
+<p>Rules:</p>
+<ol>
+<li>Return objects only. Non-object rows are dropped.</li>
+<li>Return <code>[]</code> (or <code>{ items: [] }</code>) when there are no results; empty results are not cached.</li>
+<li>Throw <code>new Error(&quot;text&quot;)</code> or <code>_mydea.fail(...)</code> on failure instead of returning <code>[]</code>.</li>
+<li>Keep query functions side-effect free.</li>
+</ol>
+<h2 id="rows-and-the-map-step">Rows and the map step</h2>
+<p>Query execution runs in two phases:</p>
+<ol>
+<li>The query function returns raw rows, which the app caches.</li>
+<li>The app applies filters and sorting to the raw rows, then calls <code>map</code> on the remaining rows.</li>
+</ol>
+<p>A <code>filters</code> entry declares a raw-row property for user filtering and sorting:</p>
+<pre><code class="language-js">filters: [
+  { key: &quot;title&quot;, title: &quot;Title&quot;, type: &quot;text&quot; },
+  { key: &quot;duration&quot;, title: &quot;Duration (sec)&quot;, type: &quot;number&quot; },
+  { key: &quot;publishedAt&quot;, title: &quot;Published&quot;, type: &quot;date&quot; },
+]
+</code></pre>
+<p>Supported filter types are <code>text</code>, <code>number</code>, <code>date</code>, and <code>boolean</code>. You can also set <code>description</code> (shown below the filter row to clarify scale, such as rating ranges) and <code>valueSet</code> (<code>&quot;language&quot;</code>, <code>&quot;country&quot;</code>, or <code>&quot;contentRatingLimit&quot;</code>).</p>
+<p>The <code>map</code> function receives a one-element array <code>[row]</code> and returns <code>MediaItem[]</code>. It can return <code>[]</code> to drop a row or multiple items to split a row, and the host preserves <code>serviceFields</code> automatically.</p>
+<pre><code class="language-js">export function mapItems(rows) {
+  var row = rows[0] || {};
+  if (!_mydea.text(row.videoId)) return [];
+  return [_mydea.youtubeItem(row)];
+}
+</code></pre>
+<p>If <code>map</code> is omitted, rows must follow the item shape (built with <code>_mydea.mediaItem</code> or <code>_mydea.youtubeItem</code>). Filters then act directly on those item properties.</p>
+<h3 id="item-shape">Item shape</h3>
+<p><code>_mydea.mediaItem(input)</code> builds a normalized item. Include <code>id</code>, <code>type</code>, <code>title</code>, <code>mediaType</code>, <code>link</code>, <code>poster</code>, <code>releaseDate</code>, <code>description</code>, optional <code>directors</code> and <code>cast</code> (up to 10 names from the same response), and external IDs (<code>tmdbId</code>, <code>imdbId</code>, <code>tvdbId</code>, <code>doubanId</code>, <code>letterboxId</code>, <code>tomatoId</code>).</p>
+<p>See the <a href="/documents/extension-basics/#shapers">shapers</a> and <a href="/documents/extension-basics/#result-schema">result schema</a> for the full field list.</p>
+<h2 id="lookup-functions">Lookup functions</h2>
+<p>Declare lookup handlers in <code>capabilities.lookup</code> (<code>{ &quot;&lt;name&gt;&quot;: &quot;&lt;fn&gt;&quot; }</code>) and reference the lookup name in a parameter's <code>lookup</code> field. The host calls <code>(request, context)</code> where <code>request</code> is <code>{ keyword }</code> (<code>keyword</code> may be empty):</p>
+<pre><code class="language-js">export const capabilities = {
+  query: true,
+  lookup: { playlists: &quot;playlists&quot; },
+};
+
+export async function playlists(request) {
+  var response = await _mydea.http.get(&quot;https://example.com/api/playlists&quot;);
+  if (response.error || !Array.isArray(response.data)) throw new Error(&quot;Invalid response&quot;);
+  return response.data.map(function (p) {
+    return { value: String(p.slug), title: String(p.title) };
+  });
+}
+</code></pre>
+<p>Each candidate object supports <code>value</code>, <code>title</code>, <code>subtitle</code>, <code>image</code>, and <code>isGroup</code>. Candidates without <code>value</code> are dropped unless <code>isGroup</code> is <code>true</code>. When <code>keyword</code> is empty on a non-private <code>enumeration</code> parameter, the app caches lookup results for 1 day.</p>
+<h2 id="titles-with-variables">Titles with variables</h2>
+<p>Queries can set default Collection titles from parameter values:</p>
+<pre><code class="language-js">variables: [{ name: &quot;_playlist&quot;, title: &quot;Playlist&quot;, param: &quot;playlist&quot; }],
+defaultTitle: &quot;$_playlist&quot;,
+</code></pre>
+<h2 id="localization">Localization</h2>
+<p><code>export const translation</code> maps exact English source strings (<code>title</code>, <code>description</code>, <code>placeholder</code>, option titles, filter titles, and variable titles) to locale tags:</p>
+<pre><code class="language-js">export const translation = {
+  &quot;Videos&quot;: { &quot;zh-Hans&quot;: &quot;视频&quot;, ja: &quot;動画&quot;, &quot;*&quot;: &quot;Videos&quot; },
+};
+</code></pre>
+<ol>
+<li>Write all declared strings in English and match the key exactly.</li>
+<li>Tags are matched case-insensitively from most specific to least specific (<code>zh-hans-cn</code>, <code>zh-cn</code>, <code>zh-hans</code>, <code>zh</code>, <code>*</code>).</li>
+<li>Option <code>value</code> fields, parameter <code>name</code> keys, and thrown <code>Error</code> messages are never translated by <code>translation</code>.</li>
+<li>Use <code>_mydea.formatDate(value, options)</code> to format dates according to the user's App Language and Region.</li>
+</ol>
+<h2 id="online-video">Online video</h2>
+<p>Use <code>resultType: &quot;video&quot;</code> for standalone videos from your website. Every video query must set <code>fixedLayout</code>: <code>landscape</code> shows Backdrop Grid and <code>portrait</code> shows Poster Grid. The app displays each item without a movie or TV database match. Keep the item ID stable across refreshes. The <code>link</code> points to the web page.</p>
+<p>For a stable public stream, set <code>videoUrl</code> on the item. For a signed URL or a stream that needs headers, omit <code>videoUrl</code> and declare a resolver. The app caches query rows, so keep credentials and temporary URLs out of them. Declare the API and media hosts in <code>meta.domains</code>.</p>
+<pre><code class="language-js">export const schemaVersion = 1;
+export const meta = {
+  id: &quot;clips&quot;, name: &quot;Clips&quot;, version: &quot;1&quot;, author: &quot;Example&quot;,
+  url: &quot;https://example.com/&quot;, domains: [&quot;example.com&quot;],
+};
+export const capabilities = { query: true, playback: { resolve: &quot;stream&quot; } };
+export const queries = [
+  { function: &quot;latest&quot;, title: &quot;Latest clips&quot;, resultType: &quot;video&quot;, fixedLayout: &quot;landscape&quot;, onSelect: &quot;play&quot; },
+];
+
+export async function latest() {
+  return [
+    _mydea.mediaItem({ id: &quot;clips:1&quot;, title: &quot;Trailer&quot;, mediaType: &quot;video&quot;,
+      link: &quot;https://example.com/watch/1&quot;, videoUrl: &quot;https://cdn.example.com/1.mp4&quot; }),
+    _mydea.mediaItem({ id: &quot;clips:2&quot;, title: &quot;Interview&quot;, mediaType: &quot;video&quot;,
+      link: &quot;https://example.com/watch/2&quot;, poster: &quot;https://example.com/2.jpg&quot; }),
+  ];
+}
+
+export async function stream(request, context) {
+  const response = await _mydea.http.get(
+    &quot;https://example.com/api/stream?id=&quot; + encodeURIComponent(request.id)
+  );
+  if (response.error || !response.data || !response.data.url) return { sources: [] };
+  return { sources: [{ url: response.data.url, headers: { Referer: &quot;https://example.com/&quot; } }] };
+}
+</code></pre>
+<p>Replace the example URLs with your endpoints. Selecting the trailer uses the direct address. Selecting the interview calls <code>stream({ id: &quot;clips:2&quot;, query: &quot;latest&quot; }, context)</code> each time. The resolver bypasses the HTTP cache. Return sources in preference order. Mydea selects the first valid HTTP(S) address on a declared domain. An empty list reports playback failure.</p>
+<p>Use only <code>Referer</code>, <code>Origin</code>, and <code>User-Agent</code> in <code>headers</code>. Do not include cookies or authorization headers. Streams with headers use AVFoundation. Test header delivery on your target devices, including HLS segments and redirects.</p>
+</div></article><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Queries","description":"Declare service queries, parameters, pagination, filters, map functions, lookups, title variables, and localization in Mydea extensions.","dateModified":"2026-12-19","url":"https://mydea.janlay.com/documents/queries-guide/","mainEntityOfPage":"https://mydea.janlay.com/documents/queries-guide/","inLanguage":"en","publisher":{"@type":"Organization","name":"Mydea","url":"https://mydea.janlay.com/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Mydea","item":"https://mydea.janlay.com/"},{"@type":"ListItem","position":2,"name":"Mydea Docs","item":"https://mydea.janlay.com/documents/"},{"@type":"ListItem","position":3,"name":"Queries","item":"https://mydea.janlay.com/documents/queries-guide/"}]}]}</script></main><footer class="site-footer"><a href="/" class="brand"><span class="mark" aria-hidden="true"><img alt="" src="/images/favicon.png"/></span><span>Mydea</span></a><a class="footer-privacy" href="/privacy/">Privacy</a><a class="footer-privacy" href="/terms/">Terms</a><a class="footer-privacy" href="/support/">Support</a><a class="footer-privacy" href="/open-source/">Open Source</a><span>© 2026 MYDEA</span></footer></div><script id="_R_">import("/assets/index-B2TGj3mm.js")</script></body></html><script>self.__VINEXT_RSC_CHUNKS__=self.__VINEXT_RSC_CHUNKS__||[];self.__VINEXT_RSC_CHUNKS__.push("2:I[\"8c0f216c4604\",[],\"Children\",1]\n3:I[\"15c18cfaeeff\",[],\"LayoutSegmentProvider\",1]\n4:I[\"8c0f216c4604\",[],\"Slot\",1]\n5:I[\"593f344dc510\",[],\"RedirectBoundary\",1]\n:HL[\"/assets/index-CTERtbLs.css\",\"style\"]\n")</script><script>self.__VINEXT_RSC_CHUNKS__=self.__VINEXT_RSC_CHUNKS__||[];self.__VINEXT_RSC_CHUNKS__.push("0:{\"__route\":\"route:/documents/queries-guide/\",\"__interceptionContext\":null,\"__layoutIds\":[\"layout:/\"],\"__rootLayout\":\"/\",\"page:/documents/queries-guide/\":\"$L1\",\"layout:/\":[[[[\"$\",\"link\",\"css:/assets/index-CTERtbLs.css\",{\"rel\":\"stylesheet\",\"precedence\":\"vite-rsc/importer-resources\",\"href\":\"/assets/index-CTERtbLs.css\",\"data-rsc-css-href\":\"/assets/index-CTERtbLs.css\"}],\"$undefined\"],[\"$\",\"html\",null,{\"lang\":\"en\",\"children\":[\"$\",\"body\",null,{\"children\":[\"$\",\"$L2\",null,{}]}]}]],null],\"route:/documents/queries-guide/\":[[[\"$\",\"meta\",null,{\"charSet\":\"utf-8\"}],[[\"$\",\"title\",\"0\",{\"children\":\"Queries — Mydea Docs\"}],[\"$\",\"meta\",\"1\",{\"name\":\"description\",\"content\":\"Declare service queries, parameters, pagination, filters, map functions, lookups, title variables, and localization in Mydea extensions.\"}],[\"$\",\"meta\",\"2\",{\"name\":\"keywords\",\"content\":\"Mydea,personal media workspace,Plex,Emby,Jellyfin,媒体播放器,macOS\"}],[\"$\",\"meta\",\"3\",{\"property\":\"og:title\",\"content\":\"Queries — Mydea Docs\"}],[\"$\",\"meta\",\"4\",{\"property\":\"og:description\",\"content\":\"Declare service queries, parameters, pagination, filters, map functions, lookups, title variables, and localization in Mydea extensions.\"}],[\"$\",\"meta\",\"5\",{\"property\":\"og:url\",\"content\":\"https://mydea.janlay.com/documents/queries-guide/\"}],[\"$\",\"meta\",\"6\",{\"property\":\"og:type\",\"content\":\"article\"}],[\"$\",\"meta\",\"7\",{\"property\":\"article:modified_time\",\"content\":\"2026-12-19\"}],[\"$\",\"meta\",\"8\",{\"name\":\"twitter:card\",\"content\":\"summary_large_image\"}],[\"$\",\"meta\",\"9\",{\"name\":\"twitter:title\",\"content\":\"Mydea — Discover, organize, play. All in one place\"}],[\"$\",\"meta\",\"10\",{\"name\":\"twitter:description\",\"content\":\"Build my own media universe\"}],[\"$\",\"meta\",\"11\",{\"name\":\"twitter:image\",\"content\":\"https://mydea.janlay.com/images/og.png\"}],[\"$\",\"link\",\"12\",{\"rel\":\"shortcut icon\",\"href\":\"https://mydea.janlay.com/images/favicon.png\"}],[\"$\",\"link\",\"13\",{\"rel\":\"icon\",\"href\":\"https://mydea.janlay.com/images/favicon.png\"}],[\"$\",\"link\",\"14\",{\"rel\":\"canonical\",\"href\":\"https://mydea.janlay.com/documents/queries-guide/\"}],[\"$\",\"link\",\"15\",{\"rel\":\"alternate\",\"type\":\"text/markdown\",\"href\":\"https://mydea.janlay.com/documents/queries-guide/index.md\"}]],[[\"$\",\"meta\",\"0\",{\"name\":\"viewport\",\"content\":\"width=device-width, initial-scale=1\"}],[\"$\",\"meta\",\"1\",{\"name\":\"theme-color\",\"content\":\"#f2f0e9\"}],[\"$\",\"meta\",\"2\",{\"name\":\"color-scheme\",\"content\":\"light\"}]]],[\"$\",\"$L3\",null,{\"segmentMap\":{\"children\":[\"documents\",\"queries-guide\"]},\"children\":[\"$\",\"$L4\",null,{\"id\":\"layout:/\",\"parallelSlots\":\"$undefined\",\"children\":[\"$\",\"$L5\",null,{\"children\":[\"$\",\"$L3\",null,{\"segmentMap\":{\"children\":[]},\"children\":[\"$\",\"$L4\",null,{\"id\":\"page:/documents/queries-guide/\"}]}]}]}]}]],\"__layoutFlags\":{\"layout:/\":\"s\"},\"__artifactCompatibility\":{\"schemaVersion\":1,\"graphVersion\":\"app-route-graph:aoj8a4jb0vl3\",\"deploymentVersion\":\"c7a575e4-d59d-4140-b511-f9c51544735d\",\"appElementsSchemaVersion\":1,\"rscPayloadSchemaVersion\":1,\"rootBoundaryId\":\"/\",\"renderEpoch\":null}}\n")</script><script>self.__VINEXT_RSC_CHUNKS__=self.__VINEXT_RSC_CHUNKS__||[];self.__VINEXT_RSC_CHUNKS__.push("6:I[\"a7a9ba66e508\",[],\"SiteHeader\",1]\n7:I[\"c2747888630f\",[],\"default\",1]\n:HL[\"/images/github-mark.png\",\"image\"]\n")</script><script>self.__VINEXT_RSC_CHUNKS__=self.__VINEXT_RSC_CHUNKS__||[];self.__VINEXT_RSC_CHUNKS__.push("1:[\"$\",\"div\",null,{\"className\":\"edition docs-page locale-en\",\"children\":[[\"$\",\"$L6\",null,{\"current\":\"documents\",\"children\":[\"$\",\"a\",null,{\"aria-label\":\"GitHub\",\"className\":\"github-link\",\"href\":\"https://github.com/janlay/mydea-community\",\"rel\":\"noreferrer\",\"target\":\"_blank\",\"children\":[[\"$\",\"img\",null,{\"alt\":\"\",\"src\":\"/images/github-mark.png\"}],[\"$\",\"span\",null,{\"className\":\"github-link__label\",\"children\":\"GitHub\"}],[\"$\",\"span\",null,{\"aria-hidden\":\"true\",\"children\":\"↗\"}]]}]}],[\"$\",\"main\",null,{\"className\":\"docs-main\",\"children\":[[\"$\",\"aside\",null,{\"className\":\"docs-sidebar\",\"aria-label\":\"Documentation contents\",\"children\":[[\"$\",\"span\",null,{\"className\":\"edition-label\",\"children\":\"CONTENTS\"}],[[\"$\",\"div\",\"Using Mydea\",{\"className\":\"docs-group\",\"children\":[[\"$\",\"span\",null,{\"children\":\"Using Mydea\"}],[[\"$\",\"a\",\"installation\",{\"aria-current\":\"$undefined\",\"href\":\"/documents/installation/\",\"children\":\"Install Mydea\"}],[\"$\",\"a\",\"quick-setup\",{\"aria-current\":\"$undefined\",\"href\":\"/documents/quick-setup/\",\"children\":\"Quick setup\"}],[\"$\",\"a\",\"customizing\",{\"aria-current\":\"$undefined\",\"href\":\"/documents/customizing/\",\"children\":\"Customizing Mydea\"}]]]}],[\"$\",\"div\",\"Making and sharing\",{\"className\":\"docs-group\",\"children\":[[\"$\",\"span\",null,{\"children\":\"Making and sharing\"}],[[\"$\",\"a\",\"making-lists\",{\"aria-current\":\"$undefined\",\"href\":\"/documents/making-lists/\",\"children\":\"Make a List\"}],[\"$\",\"a\",\"sharing-pages\",{\"aria-current\":\"$undefined\",\"href\":\"/documents/sharing-pages/\",\"children\":\"Share a Page\"}],[\"$\",\"a\",\"submitting-to-community\",{\"aria-current\":\"$undefined\",\"href\":\"/documents/submitting-to-community/\",\"children\":\"Submit to the Community\"}],[\"$\",\"a\",\"subscribing-to-pages\",{\"aria-current\":\"$undefined\",\"href\":\"/documents/subscribing-to-pages/\",\"children\":\"Subscribe to a Page\"}]]]}],[\"$\",\"div\",\"Extension development\",{\"className\":\"docs-group\",\"children\":[[\"$\",\"span\",null,{\"children\":\"Extension development\"}],[[\"$\",\"a\",\"extension-basics\",{\"aria-current\":\"$undefined\",\"href\":\"/documents/extension-basics/\",\"children\":\"Extension development basics\"}],[\"$\",\"a\",\"queries-guide\",{\"aria-current\":\"page\",\"href\":\"/documents/queries-guide/\",\"children\":\"Queries\"}],[\"$\",\"a\",\"search\",{\"aria-current\":\"$undefined\",\"href\":\"/documents/search/\",\"children\":\"Search\"}],[\"$\",\"a\",\"account-login\",{\"aria-current\":\"$undefined\",\"href\":\"/documents/account-login/\",\"children\":\"Account login\"}]]]}]]]}],[[\"$\",\"article\",null,{\"className\":\"docs-content\",\"children\":[[\"$\",\"nav\",null,{\"aria-label\":\"Breadcrumb\",\"className\":\"docs-crumbs\",\"children\":[\"$\",\"ol\",null,{\"children\":[[\"$\",\"li\",null,{\"children\":[\"$\",\"$L7\",null,{\"href\":\"/\",\"children\":\"Mydea\"}]}],[\"$\",\"li\",null,{\"children\":[\"$\",\"$L7\",null,{\"href\":\"/documents/\",\"children\":\"Docs\"}]}],[\"$\",\"li\",null,{\"aria-current\":\"page\",\"children\":\"Queries\"}]]}]}],[\"$\",\"div\",null,{\"className\":\"docs-intro\",\"children\":[[\"$\",\"span\",null,{\"className\":\"edition-label\",\"children\":\"Extension development\"}],[\"$\",\"h1\",null,{\"children\":\"Queries\"}],[\"$\",\"p\",null,{\"children\":\"Declare service queries, parameters, pagination, filters, map functions, lookups, title variables, and localization in Mydea extensions.\"}],[\"$\",\"time\",null,{\"dateTime\":\"2026-12-19\",\"children\":[\"Updated \",\"2026-12-19\"]}]]}],[\"$\",\"nav\",null,{\"aria-label\":\"On this page\",\"className\":\"docs-toc\",\"children\":[[\"$\",\"span\",null,{\"className\":\"edition-label\",\"children\":\"On this page\"}],[\"$\",\"ol\",null,{\"children\":[[\"$\",\"li\",\"declare-a-query\",{\"className\":\"$undefined\",\"children\":[\"$\",\"a\",null,{\"href\":\"#declare-a-query\",\"children\":\"Declare a query\"}]}],[\"$\",\"li\",\"parameters\",{\"className\":\"$undefined\",\"children\":[\"$\",\"a\",null,{\"href\":\"#parameters\",\"children\":\"Parameters\"}]}],[\"$\",\"li\",\"types\",{\"className\":\"is-sub\",\"children\":[\"$\",\"a\",null,{\"href\":\"#types\",\"children\":\"Types\"}]}],[\"$\",\"li\",\"options\",{\"className\":\"is-sub\",\"children\":[\"$\",\"a\",null,{\"href\":\"#options\",\"children\":\"Options\"}]}],[\"$\",\"li\",\"query-function\",{\"className\":\"$undefined\",\"children\":[\"$\",\"a\",null,{\"href\":\"#query-function\",\"children\":\"Query function\"}]}],[\"$\",\"li\",\"rows-and-the-map-step\",{\"className\":\"$undefined\",\"children\":[\"$\",\"a\",null,{\"href\":\"#rows-and-the-map-step\",\"children\":\"Rows and the map step\"}]}],[\"$\",\"li\",\"item-shape\",{\"className\":\"is-sub\",\"children\":[\"$\",\"a\",null,{\"href\":\"#item-shape\",\"children\":\"Item shape\"}]}],[\"$\",\"li\",\"lookup-functions\",{\"className\":\"$undefined\",\"children\":[\"$\",\"a\",null,{\"href\":\"#lookup-functions\",\"children\":\"Lookup functions\"}]}],[\"$\",\"li\",\"titles-with-variables\",{\"className\":\"$undefined\",\"children\":[\"$\",\"a\",null,{\"href\":\"#titles-with-variables\",\"children\":\"Titles with variables\"}]}],[\"$\",\"li\",\"localization\",{\"className\":\"$undefined\",\"children\":[\"$\",\"a\",null,{\"href\":\"#localization\",\"children\":\"Localization\"}]}],[\"$\",\"li\",\"online-video\",{\"className\":\"$undefined\",\"children\":\"$L8\"}]]}]]}],\"$L9\"]}],\"$La\"]]}],\"$Lb\"]}]\n")</script><script>self.__VINEXT_RSC_CHUNKS__=self.__VINEXT_RSC_CHUNKS__||[];self.__VINEXT_RSC_CHUNKS__.push("d:I[\"a7a9ba66e508\",[],\"Mark\",1]\n8:[\"$\",\"a\",null,{\"href\":\"#online-video\",\"children\":\"Online video\"}]\n")</script><script>self.__VINEXT_RSC_CHUNKS__=self.__VINEXT_RSC_CHUNKS__||[];self.__VINEXT_RSC_CHUNKS__.push("c:T4cc5,\u003cp\u003eA \u003cstrong\u003equery\u003c/strong\u003e is a service feed that a user can bind to a Collection. Each query declares a \u003ccode\u003efunction\u003c/code\u003e name, \u003ccode\u003etitle\u003c/code\u003e, optional parameters, filters, paging settings, and an optional \u003ccode\u003emap\u003c/code\u003e function, enabled via \u003ccode\u003ecapabilities.query = true\u003c/code\u003e.\u003c/p\u003e\n\u003cp\u003eThe app calls the exported handler function with \u003ccode\u003e(params, context)\u003c/code\u003e. A query returns an array of row objects or a cursor page \u003ccode\u003e{ items, next }\u003c/code\u003e. An optional \u003ccode\u003emap\u003c/code\u003e function converts each row into one or more media items.\u003c/p\u003e\n\u003cp\u003eSee \u003ca href=\"/documents/extension-basics/#module-structure\"\u003eExtension development basics\u003c/a\u003e for manifest rules and \u003ca href=\"/documents/extension-basics/#network\"\u003ethe \u003ccode\u003e_mydea\u003c/code\u003e host API\u003c/a\u003e for runtime helpers.\u003c/p\u003e\n\u003ch2 id=\"declare-a-query\"\u003eDeclare a query\u003c/h2\u003e\n\u003cp\u003ePlace query objects in \u003ccode\u003eexport const queries = [...]\u003c/code\u003e and enable \u003ccode\u003equery: true\u003c/code\u003e in \u003ccode\u003eexport const capabilities\u003c/code\u003e.\u003c/p\u003e\n\u003cpre\u003e\u003ccode class=\"language-js\"\u003eexport const queries = [\n  {\n    function: \u0026quot;videos\u0026quot;,\n    title: \u0026quot;Videos\u0026quot;,\n    icon: \u0026quot;play.rectangle\u0026quot;,\n    resultType: \u0026quot;youtube\u0026quot;,\n    preserveOrder: true,\n    map: \u0026quot;mapItems\u0026quot;,\n    params: [\n      {\n        name: \u0026quot;sort_by\u0026quot;,\n        title: \u0026quot;Sort by\u0026quot;,\n        type: \u0026quot;enumeration\u0026quot;,\n        enumOptions: [{ title: \u0026quot;Best\u0026quot;, value: \u0026quot;\u0026quot; }, { title: \u0026quot;Newest\u0026quot;, value: \u0026quot;date\u0026quot; }],\n      },\n      { name: \u0026quot;page\u0026quot;, title: \u0026quot;Page\u0026quot;, type: \u0026quot;page\u0026quot;, defaultValue: \u0026quot;1\u0026quot;, collapsed: true },\n      { name: \u0026quot;page_size\u0026quot;, title: \u0026quot;Page Size\u0026quot;, type: \u0026quot;count\u0026quot;, defaultValue: \u0026quot;30\u0026quot;, required: true, collapsed: true },\n    ],\n  },\n];\n\u003c/code\u003e\u003c/pre\u003e\n\u003ctable\u003e\n\u003cthead\u003e\n\u003ctr\u003e\n\u003cth\u003eField\u003c/th\u003e\n\u003cth\u003eMeaning\u003c/th\u003e\n\u003c/tr\u003e\n\u003c/thead\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003ccode\u003efunction\u003c/code\u003e\u003c/td\u003e\n\u003ctd\u003eRequired. Name of the exported function and the query ID. Never rename it after release.\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003ccode\u003etitle\u003c/code\u003e\u003c/td\u003e\n\u003ctd\u003eRequired. Display name in the Collection editor. Queries referenced by \u003ccode\u003ecapabilities.search\u003c/code\u003e are hidden from the editor automatically.\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003ccode\u003eicon\u003c/code\u003e\u003c/td\u003e\n\u003ctd\u003eAn SF Symbol name (or icon value) for the query icon.\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003ccode\u003edescription\u003c/code\u003e\u003c/td\u003e\n\u003ctd\u003eHelp text shown in the editor.\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003ccode\u003eresultType\u003c/code\u003e\u003c/td\u003e\n\u003ctd\u003e\u003ccode\u003emovie\u003c/code\u003e, \u003ccode\u003etv\u003c/code\u003e, \u003ccode\u003emixed\u003c/code\u003e, \u003ccode\u003evideo\u003c/code\u003e, or \u003ccode\u003eyoutube\u003c/code\u003e (\u003ccode\u003eselected\u003c/code\u003e and \u003ccode\u003elibraries\u003c/code\u003e are used by native services).\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003ccode\u003efixedLayout\u003c/code\u003e\u003c/td\u003e\n\u003ctd\u003e\u003ccode\u003elandscape\u003c/code\u003e (Backdrop Grid) or \u003ccode\u003eportrait\u003c/code\u003e (Poster Grid). Required for \u003ccode\u003evideo\u003c/code\u003e queries. The Collection editor shows no layout choice for a query that sets it.\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003ccode\u003eonSelect\u003c/code\u003e\u003c/td\u003e\n\u003ctd\u003eFor \u003ccode\u003evideo\u003c/code\u003e queries, \u003ccode\u003eplay\u003c/code\u003e (default) starts the player and \u003ccode\u003edetail\u003c/code\u003e opens the source detail.\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003ccode\u003eparams\u003c/code\u003e\u003c/td\u003e\n\u003ctd\u003eParameter definitions. See below.\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003ccode\u003efilters\u003c/code\u003e\u003c/td\u003e\n\u003ctd\u003eFilterable raw-row fields. See below.\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003ccode\u003emap\u003c/code\u003e\u003c/td\u003e\n\u003ctd\u003eName of an exported function that maps one raw row to \u003ccode\u003eMediaItem[]\u003c/code\u003e.\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003ccode\u003epreserveOrder\u003c/code\u003e\u003c/td\u003e\n\u003ctd\u003e\u003ccode\u003etrue\u003c/code\u003e preserves the returned row order. Default \u003ccode\u003efalse\u003c/code\u003e.\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003ccode\u003eisPrivate\u003c/code\u003e\u003c/td\u003e\n\u003ctd\u003e\u003ccode\u003etrue\u003c/code\u003e isolates raw query cache entries by Profile. Always set \u003ccode\u003etrue\u003c/code\u003e for user-dependent queries. Default \u003ccode\u003efalse\u003c/code\u003e.\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003ccode\u003erequiresCredential\u003c/code\u003e\u003c/td\u003e\n\u003ctd\u003e\u003ccode\u003etrue\u003c/code\u003e or \u003ccode\u003efalse\u003c/code\u003e. Overrides \u003ccode\u003emeta.requiresCredential\u003c/code\u003e for this query.\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003ccode\u003ecacheTtlInDays\u003c/code\u003e\u003c/td\u003e\n\u003ctd\u003eWhole number (\u003ccode\u003e\u0026gt;= 0\u003c/code\u003e). Default cache duration in days for a new Collection (\u003ccode\u003e0\u003c/code\u003e disables reload caching).\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003ccode\u003evariables\u003c/code\u003e, \u003ccode\u003edefaultTitle\u003c/code\u003e\u003c/td\u003e\n\u003ctd\u003eParameter-driven title variables and template for new Collections.\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e\n\u003cp\u003eInvalid boolean or integer types in \u003ccode\u003eisPrivate\u003c/code\u003e, \u003ccode\u003erequiresCredential\u003c/code\u003e, \u003ccode\u003epreserveOrder\u003c/code\u003e, or \u003ccode\u003ecacheTtlInDays\u003c/code\u003e invalidate the module.\u003c/p\u003e\n\u003ch2 id=\"parameters\"\u003eParameters\u003c/h2\u003e\n\u003cp\u003eA parameter object has the same schema in both \u003ccode\u003equeries[].params\u003c/code\u003e and service-level \u003ccode\u003econfig\u003c/code\u003e:\u003c/p\u003e\n\u003cpre\u003e\u003ccode class=\"language-js\"\u003e{\n  name: \u0026quot;playlist\u0026quot;,\n  title: \u0026quot;Playlist\u0026quot;,\n  type: \u0026quot;input\u0026quot;,\n  required: true,\n  paste: true,\n  placeholder: \u0026quot;Playlist slug or URL\u0026quot;,\n  lookup: \u0026quot;playlistName\u0026quot;,\n}\n\u003c/code\u003e\u003c/pre\u003e\n\u003ctable\u003e\n\u003cthead\u003e\n\u003ctr\u003e\n\u003cth\u003eField\u003c/th\u003e\n\u003cth\u003eMeaning\u003c/th\u003e\n\u003c/tr\u003e\n\u003c/thead\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003ccode\u003ename\u003c/code\u003e\u003c/td\u003e\n\u003ctd\u003eRequired. Key in the \u003ccode\u003eparams\u003c/code\u003e object passed to the query function.\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003ccode\u003etitle\u003c/code\u003e\u003c/td\u003e\n\u003ctd\u003eRequired. Label shown to the user.\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003ccode\u003etype\u003c/code\u003e\u003c/td\u003e\n\u003ctd\u003eRequired. See parameter types below.\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003ccode\u003edefaultValue\u003c/code\u003e\u003c/td\u003e\n\u003ctd\u003eDefault value (\u003ccode\u003evalue\u003c/code\u003e is an alias). Numbers and booleans are converted to strings unless the parameter type is \u003ccode\u003eboolean\u003c/code\u003e.\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003ccode\u003erequired\u003c/code\u003e\u003c/td\u003e\n\u003ctd\u003e\u003ccode\u003etrue\u003c/code\u003e requires a non-empty value before saving. The parameter is always included in \u003ccode\u003eparams\u003c/code\u003e.\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003ccode\u003eplaceholder\u003c/code\u003e, \u003ccode\u003edescription\u003c/code\u003e\u003c/td\u003e\n\u003ctd\u003eHint text and help description.\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003ccode\u003eregexp\u003c/code\u003e\u003c/td\u003e\n\u003ctd\u003eRegular expression pattern that input must match.\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003ccode\u003eenumOptions\u003c/code\u003e\u003c/td\u003e\n\u003ctd\u003eOptions for \u003ccode\u003eenumeration\u003c/code\u003e and \u003ccode\u003emulti_select\u003c/code\u003e.\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003ccode\u003elookup\u003c/code\u003e\u003c/td\u003e\n\u003ctd\u003eName in \u003ccode\u003ecapabilities.lookup\u003c/code\u003e (or exported function name) that returns candidate suggestions.\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003ccode\u003eshortcut\u003c/code\u003e\u003c/td\u003e\n\u003ctd\u003eName of another parameter whose value and display title this selector populates. Shortcut parameters are not passed to the query function.\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003ccode\u003ebelongTo\u003c/code\u003e\u003c/td\u003e\n\u003ctd\u003e\u003ccode\u003e{ paramName, value: [...] }\u003c/code\u003e. Shows this parameter only when \u003ccode\u003eparamName\u003c/code\u003e matches one of the listed values.\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003ccode\u003ehide\u003c/code\u003e\u003c/td\u003e\n\u003ctd\u003e\u003ccode\u003etrue\u003c/code\u003e hides the quick-filter control from the Collection header while keeping it in the editor.\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003ccode\u003ecollapsed\u003c/code\u003e\u003c/td\u003e\n\u003ctd\u003e\u003ccode\u003etrue\u003c/code\u003e places the parameter inside the collapsed \u003ccode\u003eMore\u003c/code\u003e section in the editor.\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003ccode\u003epaste\u003c/code\u003e\u003c/td\u003e\n\u003ctd\u003e\u003ccode\u003etrue\u003c/code\u003e adds a paste button next to text inputs.\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003ccode\u003eicon\u003c/code\u003e\u003c/td\u003e\n\u003ctd\u003eIcon value (\u003ccode\u003eSF Symbol\u003c/code\u003e, emoji, \u003ccode\u003ebuiltin:\u0026lt;name\u0026gt;\u003c/code\u003e, \u003ccode\u003ehttp(s)://\u003c/code\u003e, or \u003ccode\u003egravatar:\u0026lt;email\u0026gt;\u003c/code\u003e). Parameters with an \u003ccode\u003eicon\u003c/code\u003e appear as quick-filter controls on the Collection header.\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e\n\u003ch3 id=\"types\"\u003eTypes\u003c/h3\u003e\n\u003ctable\u003e\n\u003cthead\u003e\n\u003ctr\u003e\n\u003cth\u003eType\u003c/th\u003e\n\u003cth\u003eValue\u003c/th\u003e\n\u003c/tr\u003e\n\u003c/thead\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003ccode\u003einput\u003c/code\u003e\u003c/td\u003e\n\u003ctd\u003eFree text.\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003ccode\u003epassword\u003c/code\u003e\u003c/td\u003e\n\u003ctd\u003eMasked text for keys or tokens in \u003ccode\u003econfig\u003c/code\u003e.\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003ccode\u003econstant\u003c/code\u003e\u003c/td\u003e\n\u003ctd\u003eFixed value supplied by the module.\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003ccode\u003eenumeration\u003c/code\u003e\u003c/td\u003e\n\u003ctd\u003eSingle selection from \u003ccode\u003eenumOptions\u003c/code\u003e or \u003ccode\u003elookup\u003c/code\u003e.\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003ccode\u003emulti_select\u003c/code\u003e\u003c/td\u003e\n\u003ctd\u003eMultiple selections from \u003ccode\u003eenumOptions\u003c/code\u003e, passed as comma-separated values.\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003ccode\u003eboolean\u003c/code\u003e\u003c/td\u003e\n\u003ctd\u003eSwitch passed as a JavaScript \u003ccode\u003eboolean\u003c/code\u003e.\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003ccode\u003ecount\u003c/code\u003e\u003c/td\u003e\n\u003ctd\u003eWhole number (such as page size).\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003ccode\u003epage\u003c/code\u003e\u003c/td\u003e\n\u003ctd\u003ePage number for paged queries. Page size comes from the \u003ccode\u003ecount\u003c/code\u003e parameter default (\u003ccode\u003e20\u003c/code\u003e if omitted).\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003ccode\u003eoffset\u003c/code\u003e\u003c/td\u003e\n\u003ctd\u003eZero-based item offset.\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003ccode\u003epeople\u003c/code\u003e\u003c/td\u003e\n\u003ctd\u003ePerson picker backed by a \u003ccode\u003elookup\u003c/code\u003e handler. Stores the selected person ID as \u003ccode\u003evalue\u003c/code\u003e and display name as \u003ccode\u003etitle\u003c/code\u003e.\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003ccode\u003elanguage\u003c/code\u003e, \u003ccode\u003eregion\u003c/code\u003e\u003c/td\u003e\n\u003ctd\u003eSystem-provided language or region picker.\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003ccode\u003eyoutubeChannel\u003c/code\u003e, \u003ccode\u003eyoutubePlaylist\u003c/code\u003e\u003c/td\u003e\n\u003ctd\u003eAccount-backed YouTube shortcuts (for the built-in YouTube module).\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e\n\u003cp\u003eAn unknown \u003ccode\u003etype\u003c/code\u003e invalidates the module.\u003c/p\u003e\n\u003ch3 id=\"options\"\u003eOptions\u003c/h3\u003e\n\u003cp\u003eEach entry in \u003ccode\u003eenumOptions\u003c/code\u003e requires \u003ccode\u003etitle\u003c/code\u003e (\u003ccode\u003evalue\u003c/code\u003e defaults to \u003ccode\u003etitle\u003c/code\u003e if omitted):\u003c/p\u003e\n\u003col\u003e\n\u003cli\u003e\u003ccode\u003eisGroup: true\u003c/code\u003e renders a non-selectable group header.\u003c/li\u003e\n\u003cli\u003eA title consisting only of hyphens (such as \u003ccode\u003e\u0026quot;-\u0026quot;\u003c/code\u003e) renders a menu separator line.\u003c/li\u003e\n\u003cli\u003e\u003ccode\u003eicon\u003c/code\u003e adds an SF Symbol, emoji, or image icon (used for Collection header quick-filter buttons).\u003c/li\u003e\n\u003cli\u003eA key starting with \u003ccode\u003e@\u003c/code\u003e adds a visibility condition: \u003ccode\u003e\u0026quot;@type\u0026quot;: [\u0026quot;movies\u0026quot;]\u003c/code\u003e shows the option only when parameter \u003ccode\u003etype\u003c/code\u003e equals \u003ccode\u003e\u0026quot;movies\u0026quot;\u003c/code\u003e.\u003c/li\u003e\n\u003c/ol\u003e\n\u003cp\u003eMydea localizes option \u003ccode\u003etitle\u003c/code\u003e values via \u003ccode\u003etranslation\u003c/code\u003e, never \u003ccode\u003evalue\u003c/code\u003e.\u003c/p\u003e\n\u003ch2 id=\"query-function\"\u003eQuery function\u003c/h2\u003e\n\u003cp\u003eThe host calls the exported query function with \u003ccode\u003e(params, context)\u003c/code\u003e:\u003c/p\u003e\n\u003cul\u003e\n\u003cli\u003e\u003ccode\u003eparams\u003c/code\u003e: Keys are parameter names. Values are strings except for \u003ccode\u003eboolean\u003c/code\u003e parameters (\u003ccode\u003etrue\u003c/code\u003e/\u003ccode\u003efalse\u003c/code\u003e).\n\u003cul\u003e\n\u003cli\u003eOptional parameters with no value are omitted; check \u003ccode\u003eparams.name\u003c/code\u003e before use.\u003c/li\u003e\n\u003cli\u003e\u003ccode\u003eshortcut\u003c/code\u003e parameters are excluded from \u003ccode\u003eparams\u003c/code\u003e.\u003c/li\u003e\n\u003cli\u003ePaging values are injected into \u003ccode\u003epage\u003c/code\u003e, \u003ccode\u003ecount\u003c/code\u003e, \u003ccode\u003eoffset\u003c/code\u003e, and \u003ccode\u003ecursor\u003c/code\u003e (when the previous response returned \u003ccode\u003e{ items, next }\u003c/code\u003e).\u003c/li\u003e\n\u003cli\u003eA parameter named \u003ccode\u003elanguage\u003c/code\u003e receives the resolved metadata language when unset; \u003ccode\u003etimezone\u003c/code\u003e receives the device time zone when blank.\u003c/li\u003e\n\u003c/ul\u003e\n\u003c/li\u003e\n\u003cli\u003e\u003ccode\u003econtext\u003c/code\u003e: \u003ccode\u003e{ schemaVersion, callId, locale, signedIn?, deadlineMs }\u003c/code\u003e.\u003c/li\u003e\n\u003c/ul\u003e\n\u003cp\u003eReturn either an array of raw row objects or \u003ccode\u003e{ items: [...], next: \u0026quot;\u0026lt;cursor\u0026gt;\u0026quot; }\u003c/code\u003e:\u003c/p\u003e\n\u003cpre\u003e\u003ccode class=\"language-js\"\u003eexport async function videos(params, context) {\n  var p = params || {};\n  var size = Math.max(1, _mydea.intValue(p.page_size) || 30);\n  var page = Math.max(1, _mydea.intValue(p.page) || 1);\n  var url = \u0026quot;https://example.com/api/list?offset=\u0026quot; + (page - 1) * size + \u0026quot;\u0026amp;n=\u0026quot; + size;\n  if (_mydea.text(p.sort_by)) url += \u0026quot;\u0026amp;sort=\u0026quot; + encodeURIComponent(p.sort_by);\n  var response = await _mydea.http.get(url, { headers: { Accept: \u0026quot;application/json\u0026quot; } });\n  if (response.error) throw new Error(response.error);\n  if (response.statusCode !== 200 || !Array.isArray(response.data)) {\n    throw new Error(\u0026quot;Example request failed\u0026quot;);\n  }\n  return response.data;\n}\n\u003c/code\u003e\u003c/pre\u003e\n\u003cp\u003eRules:\u003c/p\u003e\n\u003col\u003e\n\u003cli\u003eReturn objects only. Non-object rows are dropped.\u003c/li\u003e\n\u003cli\u003eReturn \u003ccode\u003e[]\u003c/code\u003e (or \u003ccode\u003e{ items: [] }\u003c/code\u003e) when there are no results; empty results are not cached.\u003c/li\u003e\n\u003cli\u003eThrow \u003ccode\u003enew Error(\u0026quot;text\u0026quot;)\u003c/code\u003e or \u003ccode\u003e_mydea.fail(...)\u003c/code\u003e on failure instead of returning \u003ccode\u003e[]\u003c/code\u003e.\u003c/li\u003e\n\u003cli\u003eKeep query functions side-effect free.\u003c/li\u003e\n\u003c/ol\u003e\n\u003ch2 id=\"rows-and-the-map-step\"\u003eRows and the map step\u003c/h2\u003e\n\u003cp\u003eQuery execution runs in two phases:\u003c/p\u003e\n\u003col\u003e\n\u003cli\u003eThe query function returns raw rows, which the app caches.\u003c/li\u003e\n\u003cli\u003eThe app applies filters and sorting to the raw rows, then calls \u003ccode\u003emap\u003c/code\u003e on the remaining rows.\u003c/li\u003e\n\u003c/ol\u003e\n\u003cp\u003eA \u003ccode\u003efilters\u003c/code\u003e entry declares a raw-row property for user filtering and sorting:\u003c/p\u003e\n\u003cpre\u003e\u003ccode class=\"language-js\"\u003efilters: [\n  { key: \u0026quot;title\u0026quot;, title: \u0026quot;Title\u0026quot;, type: \u0026quot;text\u0026quot; },\n  { key: \u0026quot;duration\u0026quot;, title: \u0026quot;Duration (sec)\u0026quot;, type: \u0026quot;number\u0026quot; },\n  { key: \u0026quot;publishedAt\u0026quot;, title: \u0026quot;Published\u0026quot;, type: \u0026quot;date\u0026quot; },\n]\n\u003c/code\u003e\u003c/pre\u003e\n\u003cp\u003eSupported filter types are \u003ccode\u003etext\u003c/code\u003e, \u003ccode\u003enumber\u003c/code\u003e, \u003ccode\u003edate\u003c/code\u003e, and \u003ccode\u003eboolean\u003c/code\u003e. You can also set \u003ccode\u003edescription\u003c/code\u003e (shown below the filter row to clarify scale, such as rating ranges) and \u003ccode\u003evalueSet\u003c/code\u003e (\u003ccode\u003e\u0026quot;language\u0026quot;\u003c/code\u003e, \u003ccode\u003e\u0026quot;country\u0026quot;\u003c/code\u003e, or \u003ccode\u003e\u0026quot;contentRatingLimit\u0026quot;\u003c/code\u003e).\u003c/p\u003e\n\u003cp\u003eThe \u003ccode\u003emap\u003c/code\u003e function receives a one-element array \u003ccode\u003e[row]\u003c/code\u003e and returns \u003ccode\u003eMediaItem[]\u003c/code\u003e. It can return \u003ccode\u003e[]\u003c/code\u003e to drop a row or multiple items to split a row, and the host preserves \u003ccode\u003eserviceFields\u003c/code\u003e automatically.\u003c/p\u003e\n\u003cpre\u003e\u003ccode class=\"language-js\"\u003eexport function mapItems(rows) {\n  var row = rows[0] || {};\n  if (!_mydea.text(row.videoId)) return [];\n  return [_mydea.youtubeItem(row)];\n}\n\u003c/code\u003e\u003c/pre\u003e\n\u003cp\u003eIf \u003ccode\u003emap\u003c/code\u003e is omitted, rows must follow the item shape (built with \u003ccode\u003e_mydea.mediaItem\u003c/code\u003e or \u003ccode\u003e_mydea.youtubeItem\u003c/code\u003e). Filters then act directly on those item properties.\u003c/p\u003e\n\u003ch3 id=\"item-shape\"\u003eItem shape\u003c/h3\u003e\n\u003cp\u003e\u003ccode\u003e_mydea.mediaItem(input)\u003c/code\u003e builds a normalized item. Include \u003ccode\u003eid\u003c/code\u003e, \u003ccode\u003etype\u003c/code\u003e, \u003ccode\u003etitle\u003c/code\u003e, \u003ccode\u003emediaType\u003c/code\u003e, \u003ccode\u003elink\u003c/code\u003e, \u003ccode\u003eposter\u003c/code\u003e, \u003ccode\u003ereleaseDate\u003c/code\u003e, \u003ccode\u003edescription\u003c/code\u003e, optional \u003ccode\u003edirectors\u003c/code\u003e and \u003ccode\u003ecast\u003c/code\u003e (up to 10 names from the same response), and external IDs (\u003ccode\u003etmdbId\u003c/code\u003e, \u003ccode\u003eimdbId\u003c/code\u003e, \u003ccode\u003etvdbId\u003c/code\u003e, \u003ccode\u003edoubanId\u003c/code\u003e, \u003ccode\u003eletterboxId\u003c/code\u003e, \u003ccode\u003etomatoId\u003c/code\u003e).\u003c/p\u003e\n\u003cp\u003eSee the \u003ca href=\"/documents/extension-basics/#shapers\"\u003eshapers\u003c/a\u003e and \u003ca href=\"/documents/extension-basics/#result-schema\"\u003eresult schema\u003c/a\u003e for the full field list.\u003c/p\u003e\n\u003ch2 id=\"lookup-functions\"\u003eLookup functions\u003c/h2\u003e\n\u003cp\u003eDeclare lookup handlers in \u003ccode\u003ecapabilities.lookup\u003c/code\u003e (\u003ccode\u003e{ \u0026quot;\u0026lt;name\u0026gt;\u0026quot;: \u0026quot;\u0026lt;fn\u0026gt;\u0026quot; }\u003c/code\u003e) and reference the lookup name in a parameter's \u003ccode\u003elookup\u003c/code\u003e field. The host calls \u003ccode\u003e(request, context)\u003c/code\u003e where \u003ccode\u003erequest\u003c/code\u003e is \u003ccode\u003e{ keyword }\u003c/code\u003e (\u003ccode\u003ekeyword\u003c/code\u003e may be empty):\u003c/p\u003e\n\u003cpre\u003e\u003ccode class=\"language-js\"\u003eexport const capabilities = {\n  query: true,\n  lookup: { playlists: \u0026quot;playlists\u0026quot; },\n};\n\nexport async function playlists(request) {\n  var response = await _mydea.http.get(\u0026quot;https://example.com/api/playlists\u0026quot;);\n  if (response.error || !Array.isArray(response.data)) throw new Error(\u0026quot;Invalid response\u0026quot;);\n  return response.data.map(function (p) {\n    return { value: String(p.slug), title: String(p.title) };\n  });\n}\n\u003c/code\u003e\u003c/pre\u003e\n\u003cp\u003eEach candidate object supports \u003ccode\u003evalue\u003c/code\u003e, \u003ccode\u003etitle\u003c/code\u003e, \u003ccode\u003esubtitle\u003c/code\u003e, \u003ccode\u003eimage\u003c/code\u003e, and \u003ccode\u003eisGroup\u003c/code\u003e. Candidates without \u003ccode\u003evalue\u003c/code\u003e are dropped unless \u003ccode\u003eisGroup\u003c/code\u003e is \u003ccode\u003etrue\u003c/code\u003e. When \u003ccode\u003ekeyword\u003c/code\u003e is empty on a non-private \u003ccode\u003eenumeration\u003c/code\u003e parameter, the app caches lookup results for 1 day.\u003c/p\u003e\n\u003ch2 id=\"titles-with-variables\"\u003eTitles with variables\u003c/h2\u003e\n\u003cp\u003eQueries can set default Collection titles from parameter values:\u003c/p\u003e\n\u003cpre\u003e\u003ccode class=\"language-js\"\u003evariables: [{ name: \u0026quot;_playlist\u0026quot;, title: \u0026quot;Playlist\u0026quot;, param: \u0026quot;playlist\u0026quot; }],\ndefaultTitle: \u0026quot;$_playlist\u0026quot;,\n\u003c/code\u003e\u003c/pre\u003e\n\u003ch2 id=\"localization\"\u003eLocalization\u003c/h2\u003e\n\u003cp\u003e\u003ccode\u003eexport const translation\u003c/code\u003e maps exact English source strings (\u003ccode\u003etitle\u003c/code\u003e, \u003ccode\u003edescription\u003c/code\u003e, \u003ccode\u003eplaceholder\u003c/code\u003e, option titles, filter titles, and variable titles) to locale tags:\u003c/p\u003e\n\u003cpre\u003e\u003ccode class=\"language-js\"\u003eexport const translation = {\n  \u0026quot;Videos\u0026quot;: { \u0026quot;zh-Hans\u0026quot;: \u0026quot;视频\u0026quot;, ja: \u0026quot;動画\u0026quot;, \u0026quot;*\u0026quot;: \u0026quot;Videos\u0026quot; },\n};\n\u003c/code\u003e\u003c/pre\u003e\n\u003col\u003e\n\u003cli\u003eWrite all declared strings in English and match the key exactly.\u003c/li\u003e\n\u003cli\u003eTags are matched case-insensitively from most specific to least specific (\u003ccode\u003ezh-hans-cn\u003c/code\u003e, \u003ccode\u003ezh-cn\u003c/code\u003e, \u003ccode\u003ezh-hans\u003c/code\u003e, \u003ccode\u003ezh\u003c/code\u003e, \u003ccode\u003e*\u003c/code\u003e).\u003c/li\u003e\n\u003cli\u003eOption \u003ccode\u003evalue\u003c/code\u003e fields, parameter \u003ccode\u003ename\u003c/code\u003e keys, and thrown \u003ccode\u003eError\u003c/code\u003e messages are never translated by \u003ccode\u003etranslation\u003c/code\u003e.\u003c/li\u003e\n\u003cli\u003eUse \u003ccode\u003e_mydea.formatDate(value, options)\u003c/code\u003e to format dates according to the user's App Language and Region.\u003c/li\u003e\n\u003c/ol\u003e\n\u003ch2 id=\"online-video\"\u003eOnline video\u003c/h2\u003e\n\u003cp\u003eUse \u003ccode\u003eresultType: \u0026quot;video\u0026quot;\u003c/code\u003e for standalone videos from your website. Every video query must set \u003ccode\u003efixedLayout\u003c/code\u003e: \u003ccode\u003elandscape\u003c/code\u003e shows Backdrop Grid and \u003ccode\u003eportrait\u003c/code\u003e shows Poster Grid. The app displays each item without a movie or TV database match. Keep the item ID stable across refreshes. The \u003ccode\u003elink\u003c/code\u003e points to the web page.\u003c/p\u003e\n\u003cp\u003eFor a stable public stream, set \u003ccode\u003evideoUrl\u003c/code\u003e on the item. For a signed URL or a stream that needs headers, omit \u003ccode\u003evideoUrl\u003c/code\u003e and declare a resolver. The app caches query rows, so keep credentials and temporary URLs out of them. Declare the API and media hosts in \u003ccode\u003emeta.domains\u003c/code\u003e.\u003c/p\u003e\n\u003cpre\u003e\u003ccode class=\"language-js\"\u003eexport const schemaVersion = 1;\nexport const meta = {\n  id: \u0026quot;clips\u0026quot;, name: \u0026quot;Clips\u0026quot;, version: \u0026quot;1\u0026quot;, author: \u0026quot;Example\u0026quot;,\n  url: \u0026quot;https://example.com/\u0026quot;, domains: [\u0026quot;example.com\u0026quot;],\n};\nexport const capabilities = { query: true, playback: { resolve: \u0026quot;stream\u0026quot; } };\nexport const queries = [\n  { function: \u0026quot;latest\u0026quot;, title: \u0026quot;Latest clips\u0026quot;, resultType: \u0026quot;video\u0026quot;, fixedLayout: \u0026quot;landscape\u0026quot;, onSelect: \u0026quot;play\u0026quot; },\n];\n\nexport async function latest() {\n  return [\n    _mydea.mediaItem({ id: \u0026quot;clips:1\u0026quot;, title: \u0026quot;Trailer\u0026quot;, mediaType: \u0026quot;video\u0026quot;,\n      link: \u0026quot;https://example.com/watch/1\u0026quot;, videoUrl: \u0026quot;https://cdn.example.com/1.mp4\u0026quot; }),\n    _mydea.mediaItem({ id: \u0026quot;clips:2\u0026quot;, title: \u0026quot;Interview\u0026quot;, mediaType: \u0026quot;video\u0026quot;,\n      link: \u0026quot;https://example.com/watch/2\u0026quot;, poster: \u0026quot;https://example.com/2.jpg\u0026quot; }),\n  ];\n}\n\nexport async function stream(request, context) {\n  const response = await _mydea.http.get(\n    \u0026quot;https://example.com/api/stream?id=\u0026quot; + encodeURIComponent(request.id)\n  );\n  if (response.error || !response.data || !response.data.url) return { sources: [] };\n  return { sources: [{ url: response.data.url, headers: { Referer: \u0026quot;https://example.com/\u0026quot; } }] };\n}\n\u003c/code\u003e\u003c/pre\u003e\n\u003cp\u003eReplace the example URLs with your endpoints. Selecting the trailer uses the direct address. Selecting the interview calls \u003ccode\u003estream({ id: \u0026quot;clips:2\u0026quot;, query: \u0026quot;latest\u0026quot; }, context)\u003c/code\u003e each time. The resolver bypasses the HTTP cache. Return sources in preference order. Mydea selects the first valid HTTP(S) address on a declared domain. An empty list reports playback failure.\u003c/p\u003e\n\u003cp\u003eUse only \u003ccode\u003eReferer\u003c/code\u003e, \u003ccode\u003eOrigin\u003c/code\u003e, and \u003ccode\u003eUser-Agent\u003c/code\u003e in \u003ccode\u003eheaders\u003c/code\u003e. Do not include cookies or authorization headers. Streams with headers use AVFoundation. Test header delivery on your target devices, including HLS segments and redirects.\u003c/p\u003e\n")</script><script>self.__VINEXT_RSC_CHUNKS__=self.__VINEXT_RSC_CHUNKS__||[];self.__VINEXT_RSC_CHUNKS__.push("9:[\"$\",\"div\",null,{\"className\":\"docs-body\",\"dangerouslySetInnerHTML\":{\"__html\":\"$c\"}}]\na:[\"$\",\"script\",null,{\"type\":\"application/ld+json\",\"dangerouslySetInnerHTML\":{\"__html\":\"{\\\"@context\\\":\\\"https://schema.org\\\",\\\"@graph\\\":[{\\\"@type\\\":\\\"TechArticle\\\",\\\"headline\\\":\\\"Queries\\\",\\\"description\\\":\\\"Declare service queries, parameters, pagination, filters, map functions, lookups, title variables, and localization in Mydea extensions.\\\",\\\"dateModified\\\":\\\"2026-12-19\\\",\\\"url\\\":\\\"https://mydea.janlay.com/documents/queries-guide/\\\",\\\"mainEntityOfPage\\\":\\\"https://mydea.janlay.com/documents/queries-guide/\\\",\\\"inLanguage\\\":\\\"en\\\",\\\"publisher\\\":{\\\"@type\\\":\\\"Organization\\\",\\\"name\\\":\\\"Mydea\\\",\\\"url\\\":\\\"https://mydea.janlay.com/\\\"}},{\\\"@type\\\":\\\"BreadcrumbList\\\",\\\"itemListElement\\\":[{\\\"@type\\\":\\\"ListItem\\\",\\\"position\\\":1,\\\"name\\\":\\\"Mydea\\\",\\\"item\\\":\\\"https://mydea.janlay.com/\\\"},{\\\"@type\\\":\\\"ListItem\\\",\\\"position\\\":2,\\\"name\\\":\\\"Mydea Docs\\\",\\\"item\\\":\\\"https://mydea.janlay.com/documents/\\\"},{\\\"@type\\\":\\\"ListItem\\\",\\\"position\\\":3,\\\"name\\\":\\\"Queries\\\",\\\"item\\\":\\\"https://mydea.janlay.com/documents/queries-guide/\\\"}]}]}\"}}]\nb:[\"$\",\"footer\",null,{\"className\":\"site-footer\",\"children\":[[\"$\",\"$L7\",null,{\"className\":\"brand\",\"href\":\"/\",\"children\":[[\"$\",\"$Ld\",null,{}],[\"$\",\"span\",null,{\"children\":\"Mydea\"}]]}],[\"$\",\"a\",null,{\"className\":\"footer-privacy\",\"href\":\"/privacy/\",\"children\":\"Privacy\"}],[\"$\",\"a\",null,{\"className\":\"footer-privacy\",\"href\":\"/terms/\",\"children\":\"Terms\"}],[\"$\",\"a\",null,{\"className\":\"footer-privacy\",\"href\":\"/support/\",\"children\":\"Support\"}],[\"$\",\"a\",null,{\"className\":\"footer-privacy\",\"href\":\"/open-source/\",\"children\":\"Open Source\"}],[\"$\",\"span\",null,{\"children\":\"© 2026 MYDEA\"}]]}]\n")</script><script>self.__VINEXT_RSC_DONE__=true</script>

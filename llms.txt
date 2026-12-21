@@ -1,0 +1,24 @@
+# Mydea
+
+> Guides for using Mydea, making and sharing Pages, and developing service extensions, with technical references for coding agents.
+
+## Using Mydea
+
+- [Install Mydea](https://mydea.janlay.com/documents/installation/index.md): Check supported Apple platforms, install the macOS TestFlight beta, and use mydea:// deep links, widgets, Siri, and Shortcuts.
+- [Quick setup](https://mydea.janlay.com/documents/quick-setup/index.md): Complete first-run language setup, choose a starting path, connect media servers or local folders, and control data connections.
+- [Customizing Mydea](https://mydea.janlay.com/documents/customizing/index.md): Configure Mydea Pages, Collection layouts, grouping, filters, card design slots, title variables, and Appearance themes.
+
+## Making and sharing
+
+- [Make a List](https://mydea.janlay.com/documents/making-lists/index.md): Create a Mydea List JSON document, configure a Mydea List Collection in the app, and bind custom fields for filtering and sorting.
+- [Share a Page](https://mydea.janlay.com/documents/sharing-pages/index.md): Export a Mydea Page package without credentials, share selected Collections via links, and import shared Pages into Mydea.
+- [Submit to the Community](https://mydea.janlay.com/documents/submitting-to-community/index.md): Understand the mydea-community repository directory layout, package formats, and guidelines for submitting Pages, Lists, and Themes.
+- [Subscribe to a Page](https://mydea.janlay.com/documents/subscribing-to-pages/index.md): Browse the Community in Mydea, subscribe to Pages or individual Collections, understand automatic updates, and stop subscriptions.
+
+## Extension development
+
+- [Extension development basics](https://mydea.janlay.com/documents/extension-basics/index.md): Write a Mydea service script using schemaVersion 1, capabilities declarations, QuickJS runtime limits, and the _mydea host API.
+- [Queries](https://mydea.janlay.com/documents/queries-guide/index.md): Declare service queries, parameters, pagination, filters, map functions, lookups, title variables, and localization in Mydea extensions.
+- [Search](https://mydea.janlay.com/documents/search/index.md): Declare global search in capabilities.search, use lookup handlers for parameter suggestions, and understand how Mydea search works.
+- [Account login](https://mydea.janlay.com/documents/account-login/index.md): Configure API keys, web sign-in, HTTP options, cookies, block-page handling, and Connections controls for Mydea extensions.
+
