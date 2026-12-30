@@ -1,0 +1,203 @@
+<!DOCTYPE html><html lang="en"><head><meta charSet="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="preload" as="image" href="/images/favicon.png"/><link rel="preload" as="image" href="/images/github-mark.png"/><link rel="stylesheet" href="/assets/index-CTERtbLs.css" data-rsc-css-href="/assets/index-CTERtbLs.css" data-precedence="vite-rsc/importer-resources"/><link rel="modulepreload" href="/assets/layout-segment-context-DzAkJ9vF.js" crossorigin=""/><link rel="modulepreload" href="/assets/rolldown-runtime-S-ySWqyJ.js" crossorigin=""/><link rel="modulepreload" href="/assets/index-_4mZkJwS.js" crossorigin=""/><link rel="modulepreload" href="/assets/framework-CXnKph_e.js" crossorigin=""/><link rel="modulepreload" href="/assets/site-header-DTIrIl0D.js" crossorigin=""/><link rel="modulepreload" href="/assets/link-Dm5bldwB.js" crossorigin=""/><title>Subtitles — Mydea Docs</title><meta name="description" content="Declare capabilities.subtitles to add an online subtitle provider to the Mydea player, with the search and fetch handler contracts."/><meta name="keywords" content="Mydea,personal media workspace,Plex,Emby,Jellyfin,媒体播放器,macOS"/><meta property="og:title" content="Subtitles — Mydea Docs"/><meta property="og:description" content="Declare capabilities.subtitles to add an online subtitle provider to the Mydea player, with the search and fetch handler contracts."/><meta property="og:url" content="https://mydea.janlay.com/documents/subtitles/"/><meta property="og:type" content="article"/><meta property="article:modified_time" content="2026-12-22"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="Mydea — Discover, organize, play. All in one place"/><meta name="twitter:description" content="Build my own media universe"/><meta name="twitter:image" content="https://mydea.janlay.com/images/og.png"/><link rel="shortcut icon" href="https://mydea.janlay.com/images/favicon.png"/><link rel="icon" href="https://mydea.janlay.com/images/favicon.png"/><link rel="canonical" href="https://mydea.janlay.com/documents/subtitles/"/><link rel="alternate" type="text/markdown" href="https://mydea.janlay.com/documents/subtitles/index.md"/><meta name="theme-color" content="#f2f0e9"/><meta name="color-scheme" content="light"/><script>self.__VINEXT_RSC_PARAMS__={"slug":"subtitles"}</script><script>self.__VINEXT_RSC_NAV__={"pathname":"/documents/subtitles/","searchParams":[]}</script><link rel="modulepreload" href="/assets/index-_4mZkJwS.js" />
+</head><body><div class="edition docs-page locale-en"><header class="site-header"><a href="/" class="brand" aria-label="Mydea home"><span class="mark" aria-hidden="true"><img alt="" src="/images/favicon.png"/></span><span>Mydea</span></a><nav class="" aria-label="Primary navigation"><div class="nav-product"><a href="/" class="">Product</a><div class="nav-submenu"><a href="/#philosophy">Philosophy</a><a href="/#compose">Compose</a><a href="/#sources">Connections</a><a href="/#timeline">Time</a></div></div><a href="/agent-access/" class="">Agent Access</a><a href="/documents/" class="is-current">Documents</a><a href="/community/" class="">Community</a></nav><div class="header-actions"><a aria-label="GitHub" class="github-link" href="https://github.com/janlay/mydea-community" rel="noreferrer" target="_blank"><img alt="" src="/images/github-mark.png"/><span class="github-link__label">GitHub</span><span aria-hidden="true">↗</span></a><button aria-expanded="false" aria-label="Open navigation" class="menu-trigger" type="button"><span></span><span></span></button></div></header><main class="docs-main"><aside class="docs-sidebar" aria-label="Documentation contents"><span class="edition-label">CONTENTS</span><div class="docs-group"><span>Using Mydea</span><a href="/documents/installation/">Install Mydea</a><a href="/documents/quick-setup/">Quick setup</a><a href="/documents/customizing/">Customizing Mydea</a></div><div class="docs-group"><span>Making and sharing</span><a href="/documents/making-lists/">Make a List</a><a href="/documents/sharing-pages/">Share a Page</a><a href="/documents/submitting-to-community/">Submit to the Community</a><a href="/documents/subscribing-to-pages/">Subscribe to a Page</a></div><div class="docs-group"><span>Extension development</span><a href="/documents/extension-basics/">Extension development basics</a><a href="/documents/queries-guide/">Queries</a><a href="/documents/search/">Search</a><a href="/documents/account-login/">Account login</a><a aria-current="page" href="/documents/subtitles/">Subtitles</a></div></aside><article class="docs-content"><nav aria-label="Breadcrumb" class="docs-crumbs"><ol><li><a href="/">Mydea</a></li><li><a href="/documents/">Docs</a></li><li aria-current="page">Subtitles</li></ol></nav><div class="docs-intro"><span class="edition-label">Extension development</span><h1>Subtitles</h1><p>Declare capabilities.subtitles to add an online subtitle provider to the Mydea player, with the search and fetch handler contracts.</p><time dateTime="2026-12-22">Updated <!-- -->2026-12-22</time></div><nav aria-label="On this page" class="docs-toc"><span class="edition-label">On this page</span><ol><li><a href="#rules">Rules</a></li><li><a href="#search-handler">search handler</a></li><li><a href="#fetch-handler">fetch handler</a></li><li><a href="#errors">Errors</a></li></ol></nav><div class="docs-body"><p>An extension becomes an online subtitle provider when it declares <code>capabilities.subtitles</code>. The player then shows <strong>Search Online...</strong> in its subtitle menu. Mydea asks every enabled provider at the same time, merges the rows, downloads the row that the user selects, and adds the file to the current playback.</p>
+<pre><code class="language-js">export const schemaVersion = 1;
+export const meta = {
+  id: &quot;example-subtitles&quot;,
+  name: &quot;Example Subtitles&quot;,
+  version: &quot;1&quot;,
+  author: &quot;&lt;your name&gt;&quot;,
+  description: &quot;Search and download subtitles from example.com.&quot;,
+  domains: [&quot;example.com&quot;],
+};
+export const config = [
+  { name: &quot;api_key&quot;, title: &quot;API Key&quot;, type: &quot;password&quot;, required: true },
+];
+export const capabilities = {
+  subtitles: { search: &quot;searchSubtitles&quot;, fetch: &quot;fetchSubtitle&quot; },
+};
+
+export async function searchSubtitles(query) {
+  const response = await _mydea.http.get(&quot;https://api.example.com/subtitles&quot;, {
+    headers: { &quot;Api-Key&quot;: _mydea.config[&quot;api_key&quot;] },
+    params: { imdb_id: query.imdbId, season: query.seasonNumber, episode: query.episodeNumber },
+  });
+  if (response.error) throw _mydea.fail(&quot;unavailable&quot;, response.error);
+  return (response.data.items || []).map((item) =&gt; ({
+    id: String(item.fileId),
+    language: item.language, // BCP 47, for example &quot;en&quot; or &quot;pt-BR&quot;
+    format: &quot;srt&quot;,
+    title: item.release,
+    hearingImpaired: item.sdh === true,
+    downloads: item.downloads,
+  }));
+}
+
+export async function fetchSubtitle(request) {
+  const response = await _mydea.http.get(&quot;https://api.example.com/files/&quot; + request.id, {
+    headers: { &quot;Api-Key&quot;: _mydea.config[&quot;api_key&quot;] },
+  });
+  if (response.error || response.statusCode !== 200) throw _mydea.fail(&quot;unavailable&quot;, &quot;download failed&quot;);
+  return { format: &quot;srt&quot;, data: response.data };
+}
+</code></pre>
+<h2 id="rules">Rules</h2>
+<ol>
+<li>Declare both handlers. A declaration without <code>search</code> or without <code>fetch</code> is not valid, and the capability stays off.</li>
+<li>A subtitle provider does not need <code>queries</code>. A module that has no query but declares <code>subtitles</code> loads, and the Collection editor does not show it.</li>
+<li>The <strong>Enabled</strong> switch of the service in <strong>Settings &gt; Services</strong> decides whether the player asks the provider.</li>
+<li>A call has a limit of 30 s.</li>
+<li>Do not cache the download link of the site in <code>_mydea.storage</code> or <code>_mydea.cache</code>. Mydea keeps the downloaded file itself.</li>
+</ol>
+<h2 id="search-handler"><code>search</code> handler</h2>
+<p>The handler receives a <code>SubtitleQuery</code> and returns an array of <code>SubtitleCandidate</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mediaType</code></td>
+<td><code>&quot;movie&quot;</code> or <code>&quot;tv&quot;</code></td>
+<td>For <code>&quot;tv&quot;</code>, the IDs are the IDs of the show, and <code>seasonNumber</code> and <code>episodeNumber</code> identify the episode.</td>
+</tr>
+<tr>
+<td><code>title</code></td>
+<td>text or missing</td>
+<td>The title of the work. Use it for a text search when no ID is present.</td>
+</tr>
+<tr>
+<td><code>year</code></td>
+<td>number or missing</td>
+<td>The release year of the work.</td>
+</tr>
+<tr>
+<td><code>tmdbId</code></td>
+<td>number or missing</td>
+<td>TMDB ID.</td>
+</tr>
+<tr>
+<td><code>imdbId</code></td>
+<td>text or missing</td>
+<td>IMDb ID with the <code>tt</code> prefix.</td>
+</tr>
+<tr>
+<td><code>seasonNumber</code>, <code>episodeNumber</code></td>
+<td>number or missing</td>
+<td>Only for <code>&quot;tv&quot;</code>.</td>
+</tr>
+<tr>
+<td><code>languages</code></td>
+<td>text array</td>
+<td>BCP 47 tags in the order of preference, for example <code>[&quot;zh-Hans&quot;, &quot;en&quot;]</code>. Convert them to the codes of your site.</td>
+</tr>
+<tr>
+<td><code>fileName</code></td>
+<td>text or missing</td>
+<td>The file name of the video. Sent only when it is a video file name.</td>
+</tr>
+<tr>
+<td><code>fileSize</code></td>
+<td>number or missing</td>
+<td>The size of a local file in bytes.</td>
+</tr>
+<tr>
+<td><code>fileHash</code></td>
+<td>text or missing</td>
+<td>The OpenSubtitles hash of a local file: the file size plus the 64-bit little-endian words of the first 64 KiB and of the last 64 KiB, with wrap-around, as 16 lowercase hexadecimal digits. Mydea sends it only for files on this device.</td>
+</tr>
+</tbody>
+</table>
+<p>Each <code>SubtitleCandidate</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>text</td>
+<td>Required. Mydea sends it back to <code>fetch</code> without a change.</td>
+</tr>
+<tr>
+<td><code>language</code></td>
+<td>text</td>
+<td>BCP 47 tag of the subtitle.</td>
+</tr>
+<tr>
+<td><code>format</code></td>
+<td>text</td>
+<td><code>srt</code>, <code>ass</code>, <code>ssa</code>, <code>vtt</code>, or <code>sub</code>.</td>
+</tr>
+<tr>
+<td><code>title</code></td>
+<td>text or <code>null</code></td>
+<td>The release name. The player shows it below the language.</td>
+</tr>
+<tr>
+<td><code>hearingImpaired</code></td>
+<td>boolean or <code>null</code></td>
+<td>The subtitle has sounds for the hearing impaired (SDH).</td>
+</tr>
+<tr>
+<td><code>hashMatch</code></td>
+<td>boolean or <code>null</code></td>
+<td>The site matched <code>fileHash</code>. Mydea shows these rows first.</td>
+</tr>
+<tr>
+<td><code>downloads</code></td>
+<td>number or <code>null</code></td>
+<td>The download count of the site.</td>
+</tr>
+<tr>
+<td><code>score</code></td>
+<td>number or <code>null</code></td>
+<td>0 to 1. Orders the rows of your provider.</td>
+</tr>
+</tbody>
+</table>
+<p>Mydea sorts the merged rows: hash match first, then the order of <code>languages</code>, then <code>score</code>, then <code>downloads</code>. A provider that fails is left out; the other providers still show their rows.</p>
+<h2 id="fetch-handler"><code>fetch</code> handler</h2>
+<p>The handler receives <code>{ id }</code> and returns a <code>SubtitleFile</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>format</code></td>
+<td>text</td>
+<td>The format of the file. Missing means the <code>format</code> of the row.</td>
+</tr>
+<tr>
+<td><code>data</code></td>
+<td>text</td>
+<td>The file content.</td>
+</tr>
+<tr>
+<td><code>base64</code></td>
+<td>boolean</td>
+<td><code>true</code> when <code>data</code> is Base64, for binary or non-UTF-8 content.</td>
+</tr>
+</tbody>
+</table>
+<p>After the download, Mydea:</p>
+<ol>
+<li>Writes the file into its subtitle cache. The file stays with the item (each episode has its own files) and appears again the next time the user plays the same item. Clearing all caches removes it.</li>
+<li>Detects the languages of the text. A Chinese file takes the detected script (Simplified or Traditional), because the tags of subtitle sites are often wrong. A text with two languages becomes a bilingual subtitle.</li>
+<li>Shows the service name as the title of the subtitle in the player menu.</li>
+</ol>
+<h2 id="errors">Errors</h2>
+<p>Throw <code>new Error(&quot;text&quot;)</code> for a message that the user must read, such as a reached download limit. Use <code>_mydea.fail(&quot;unauthorized&quot;)</code> for a key or session that the site refuses, and <code>_mydea.fail(&quot;rateLimited&quot;, message, { retryAfterSecs })</code> when the site limits the rate. See <a href="/documents/extension-basics/#rules-for-coding-agents">Extension basics</a>.</p>
+</div></article><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Subtitles","description":"Declare capabilities.subtitles to add an online subtitle provider to the Mydea player, with the search and fetch handler contracts.","dateModified":"2026-12-22","url":"https://mydea.janlay.com/documents/subtitles/","mainEntityOfPage":"https://mydea.janlay.com/documents/subtitles/","inLanguage":"en","publisher":{"@type":"Organization","name":"Mydea","url":"https://mydea.janlay.com/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Mydea","item":"https://mydea.janlay.com/"},{"@type":"ListItem","position":2,"name":"Mydea Docs","item":"https://mydea.janlay.com/documents/"},{"@type":"ListItem","position":3,"name":"Subtitles","item":"https://mydea.janlay.com/documents/subtitles/"}]}]}</script></main><footer class="site-footer"><a href="/" class="brand"><span class="mark" aria-hidden="true"><img alt="" src="/images/favicon.png"/></span><span>Mydea</span></a><a class="footer-privacy" href="/privacy/">Privacy</a><a class="footer-privacy" href="/terms/">Terms</a><a class="footer-privacy" href="/support/">Support</a><a class="footer-privacy" href="/open-source/">Open Source</a><span>© 2026 MYDEA</span></footer></div><script id="_R_">import("/assets/index-_4mZkJwS.js")</script></body></html><script>self.__VINEXT_RSC_CHUNKS__=self.__VINEXT_RSC_CHUNKS__||[];self.__VINEXT_RSC_CHUNKS__.push("2:I[\"8c0f216c4604\",[],\"Children\",1]\n3:I[\"15c18cfaeeff\",[],\"LayoutSegmentProvider\",1]\n4:I[\"8c0f216c4604\",[],\"Slot\",1]\n5:I[\"593f344dc510\",[],\"RedirectBoundary\",1]\n:HL[\"/assets/index-CTERtbLs.css\",\"style\"]\n")</script><script>self.__VINEXT_RSC_CHUNKS__=self.__VINEXT_RSC_CHUNKS__||[];self.__VINEXT_RSC_CHUNKS__.push("0:{\"__route\":\"route:/documents/subtitles/\",\"__interceptionContext\":null,\"__layoutIds\":[\"layout:/\"],\"__rootLayout\":\"/\",\"page:/documents/subtitles/\":\"$L1\",\"layout:/\":[[[[\"$\",\"link\",\"css:/assets/index-CTERtbLs.css\",{\"rel\":\"stylesheet\",\"precedence\":\"vite-rsc/importer-resources\",\"href\":\"/assets/index-CTERtbLs.css\",\"data-rsc-css-href\":\"/assets/index-CTERtbLs.css\"}],\"$undefined\"],[\"$\",\"html\",null,{\"lang\":\"en\",\"children\":[\"$\",\"body\",null,{\"children\":[\"$\",\"$L2\",null,{}]}]}]],null],\"route:/documents/subtitles/\":[[[\"$\",\"meta\",null,{\"charSet\":\"utf-8\"}],[[\"$\",\"title\",\"0\",{\"children\":\"Subtitles — Mydea Docs\"}],[\"$\",\"meta\",\"1\",{\"name\":\"description\",\"content\":\"Declare capabilities.subtitles to add an online subtitle provider to the Mydea player, with the search and fetch handler contracts.\"}],[\"$\",\"meta\",\"2\",{\"name\":\"keywords\",\"content\":\"Mydea,personal media workspace,Plex,Emby,Jellyfin,媒体播放器,macOS\"}],[\"$\",\"meta\",\"3\",{\"property\":\"og:title\",\"content\":\"Subtitles — Mydea Docs\"}],[\"$\",\"meta\",\"4\",{\"property\":\"og:description\",\"content\":\"Declare capabilities.subtitles to add an online subtitle provider to the Mydea player, with the search and fetch handler contracts.\"}],[\"$\",\"meta\",\"5\",{\"property\":\"og:url\",\"content\":\"https://mydea.janlay.com/documents/subtitles/\"}],[\"$\",\"meta\",\"6\",{\"property\":\"og:type\",\"content\":\"article\"}],[\"$\",\"meta\",\"7\",{\"property\":\"article:modified_time\",\"content\":\"2026-12-22\"}],[\"$\",\"meta\",\"8\",{\"name\":\"twitter:card\",\"content\":\"summary_large_image\"}],[\"$\",\"meta\",\"9\",{\"name\":\"twitter:title\",\"content\":\"Mydea — Discover, organize, play. All in one place\"}],[\"$\",\"meta\",\"10\",{\"name\":\"twitter:description\",\"content\":\"Build my own media universe\"}],[\"$\",\"meta\",\"11\",{\"name\":\"twitter:image\",\"content\":\"https://mydea.janlay.com/images/og.png\"}],[\"$\",\"link\",\"12\",{\"rel\":\"shortcut icon\",\"href\":\"https://mydea.janlay.com/images/favicon.png\"}],[\"$\",\"link\",\"13\",{\"rel\":\"icon\",\"href\":\"https://mydea.janlay.com/images/favicon.png\"}],[\"$\",\"link\",\"14\",{\"rel\":\"canonical\",\"href\":\"https://mydea.janlay.com/documents/subtitles/\"}],[\"$\",\"link\",\"15\",{\"rel\":\"alternate\",\"type\":\"text/markdown\",\"href\":\"https://mydea.janlay.com/documents/subtitles/index.md\"}]],[[\"$\",\"meta\",\"0\",{\"name\":\"viewport\",\"content\":\"width=device-width, initial-scale=1\"}],[\"$\",\"meta\",\"1\",{\"name\":\"theme-color\",\"content\":\"#f2f0e9\"}],[\"$\",\"meta\",\"2\",{\"name\":\"color-scheme\",\"content\":\"light\"}]]],[\"$\",\"$L3\",null,{\"segmentMap\":{\"children\":[\"documents\",\"subtitles\"]},\"children\":[\"$\",\"$L4\",null,{\"id\":\"layout:/\",\"parallelSlots\":\"$undefined\",\"children\":[\"$\",\"$L5\",null,{\"children\":[\"$\",\"$L3\",null,{\"segmentMap\":{\"children\":[]},\"children\":[\"$\",\"$L4\",null,{\"id\":\"page:/documents/subtitles/\"}]}]}]}]}]],\"__layoutFlags\":{\"layout:/\":\"s\"},\"__artifactCompatibility\":{\"schemaVersion\":1,\"graphVersion\":\"app-route-graph:aoj8a4jb0vl3\",\"deploymentVersion\":\"f39cccf8-0a59-4a5a-a8e0-42c1b8dc9893\",\"appElementsSchemaVersion\":1,\"rscPayloadSchemaVersion\":1,\"rootBoundaryId\":\"/\",\"renderEpoch\":null}}\n")</script><script>self.__VINEXT_RSC_CHUNKS__=self.__VINEXT_RSC_CHUNKS__||[];self.__VINEXT_RSC_CHUNKS__.push("6:I[\"a7a9ba66e508\",[],\"SiteHeader\",1]\n7:I[\"c2747888630f\",[],\"default\",1]\n:HL[\"/images/github-mark.png\",\"image\"]\n")</script><script>self.__VINEXT_RSC_CHUNKS__=self.__VINEXT_RSC_CHUNKS__||[];self.__VINEXT_RSC_CHUNKS__.push("8:T1e72,\u003cp\u003eAn extension becomes an online subtitle provider when it declares \u003ccode\u003ecapabilities.subtitles\u003c/code\u003e. The player then shows \u003cstrong\u003eSearch Online...\u003c/strong\u003e in its subtitle menu. Mydea asks every enabled provider at the same time, merges the rows, downloads the row that the user selects, and adds the file to the current playback.\u003c/p\u003e\n\u003cpre\u003e\u003ccode class=\"language-js\"\u003eexport const schemaVersion = 1;\nexport const meta = {\n  id: \u0026quot;example-subtitles\u0026quot;,\n  name: \u0026quot;Example Subtitles\u0026quot;,\n  version: \u0026quot;1\u0026quot;,\n  author: \u0026quot;\u0026lt;your name\u0026gt;\u0026quot;,\n  description: \u0026quot;Search and download subtitles from example.com.\u0026quot;,\n  domains: [\u0026quot;example.com\u0026quot;],\n};\nexport const config = [\n  { name: \u0026quot;api_key\u0026quot;, title: \u0026quot;API Key\u0026quot;, type: \u0026quot;password\u0026quot;, required: true },\n];\nexport const capabilities = {\n  subtitles: { search: \u0026quot;searchSubtitles\u0026quot;, fetch: \u0026quot;fetchSubtitle\u0026quot; },\n};\n\nexport async function searchSubtitles(query) {\n  const response = await _mydea.http.get(\u0026quot;https://api.example.com/subtitles\u0026quot;, {\n    headers: { \u0026quot;Api-Key\u0026quot;: _mydea.config[\u0026quot;api_key\u0026quot;] },\n    params: { imdb_id: query.imdbId, season: query.seasonNumber, episode: query.episodeNumber },\n  });\n  if (response.error) throw _mydea.fail(\u0026quot;unavailable\u0026quot;, response.error);\n  return (response.data.items || []).map((item) =\u0026gt; ({\n    id: String(item.fileId),\n    language: item.language, // BCP 47, for example \u0026quot;en\u0026quot; or \u0026quot;pt-BR\u0026quot;\n    format: \u0026quot;srt\u0026quot;,\n    title: item.release,\n    hearingImpaired: item.sdh === true,\n    downloads: item.downloads,\n  }));\n}\n\nexport async function fetchSubtitle(request) {\n  const response = await _mydea.http.get(\u0026quot;https://api.example.com/files/\u0026quot; + request.id, {\n    headers: { \u0026quot;Api-Key\u0026quot;: _mydea.config[\u0026quot;api_key\u0026quot;] },\n  });\n  if (response.error || response.statusCode !== 200) throw _mydea.fail(\u0026quot;unavailable\u0026quot;, \u0026quot;download failed\u0026quot;);\n  return { format: \u0026quot;srt\u0026quot;, data: response.data };\n}\n\u003c/code\u003e\u003c/pre\u003e\n\u003ch2 id=\"rules\"\u003eRules\u003c/h2\u003e\n\u003col\u003e\n\u003cli\u003eDeclare both handlers. A declaration without \u003ccode\u003esearch\u003c/code\u003e or without \u003ccode\u003efetch\u003c/code\u003e is not valid, and the capability stays off.\u003c/li\u003e\n\u003cli\u003eA subtitle provider does not need \u003ccode\u003equeries\u003c/code\u003e. A module that has no query but declares \u003ccode\u003esubtitles\u003c/code\u003e loads, and the Collection editor does not show it.\u003c/li\u003e\n\u003cli\u003eThe \u003cstrong\u003eEnabled\u003c/strong\u003e switch of the service in \u003cstrong\u003eSettings \u0026gt; Services\u003c/strong\u003e decides whether the player asks the provider.\u003c/li\u003e\n\u003cli\u003eA call has a limit of 30 s.\u003c/li\u003e\n\u003cli\u003eDo not cache the download link of the site in \u003ccode\u003e_mydea.storage\u003c/code\u003e or \u003ccode\u003e_mydea.cache\u003c/code\u003e. Mydea keeps the downloaded file itself.\u003c/li\u003e\n\u003c/ol\u003e\n\u003ch2 id=\"search-handler\"\u003e\u003ccode\u003esearch\u003c/code\u003e handler\u003c/h2\u003e\n\u003cp\u003eThe handler receives a \u003ccode\u003eSubtitleQuery\u003c/code\u003e and returns an array of \u003ccode\u003eSubtitleCandidate\u003c/code\u003e.\u003c/p\u003e\n\u003ctable\u003e\n\u003cthead\u003e\n\u003ctr\u003e\n\u003cth\u003eField\u003c/th\u003e\n\u003cth\u003eType\u003c/th\u003e\n\u003cth\u003eMeaning\u003c/th\u003e\n\u003c/tr\u003e\n\u003c/thead\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003ccode\u003emediaType\u003c/code\u003e\u003c/td\u003e\n\u003ctd\u003e\u003ccode\u003e\u0026quot;movie\u0026quot;\u003c/code\u003e or \u003ccode\u003e\u0026quot;tv\u0026quot;\u003c/code\u003e\u003c/td\u003e\n\u003ctd\u003eFor \u003ccode\u003e\u0026quot;tv\u0026quot;\u003c/code\u003e, the IDs are the IDs of the show, and \u003ccode\u003eseasonNumber\u003c/code\u003e and \u003ccode\u003eepisodeNumber\u003c/code\u003e identify the episode.\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003ccode\u003etitle\u003c/code\u003e\u003c/td\u003e\n\u003ctd\u003etext or missing\u003c/td\u003e\n\u003ctd\u003eThe title of the work. Use it for a text search when no ID is present.\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003ccode\u003eyear\u003c/code\u003e\u003c/td\u003e\n\u003ctd\u003enumber or missing\u003c/td\u003e\n\u003ctd\u003eThe release year of the work.\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003ccode\u003etmdbId\u003c/code\u003e\u003c/td\u003e\n\u003ctd\u003enumber or missing\u003c/td\u003e\n\u003ctd\u003eTMDB ID.\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003ccode\u003eimdbId\u003c/code\u003e\u003c/td\u003e\n\u003ctd\u003etext or missing\u003c/td\u003e\n\u003ctd\u003eIMDb ID with the \u003ccode\u003ett\u003c/code\u003e prefix.\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003ccode\u003eseasonNumber\u003c/code\u003e, \u003ccode\u003eepisodeNumber\u003c/code\u003e\u003c/td\u003e\n\u003ctd\u003enumber or missing\u003c/td\u003e\n\u003ctd\u003eOnly for \u003ccode\u003e\u0026quot;tv\u0026quot;\u003c/code\u003e.\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003ccode\u003elanguages\u003c/code\u003e\u003c/td\u003e\n\u003ctd\u003etext array\u003c/td\u003e\n\u003ctd\u003eBCP 47 tags in the order of preference, for example \u003ccode\u003e[\u0026quot;zh-Hans\u0026quot;, \u0026quot;en\u0026quot;]\u003c/code\u003e. Convert them to the codes of your site.\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003ccode\u003efileName\u003c/code\u003e\u003c/td\u003e\n\u003ctd\u003etext or missing\u003c/td\u003e\n\u003ctd\u003eThe file name of the video. Sent only when it is a video file name.\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003ccode\u003efileSize\u003c/code\u003e\u003c/td\u003e\n\u003ctd\u003enumber or missing\u003c/td\u003e\n\u003ctd\u003eThe size of a local file in bytes.\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003ccode\u003efileHash\u003c/code\u003e\u003c/td\u003e\n\u003ctd\u003etext or missing\u003c/td\u003e\n\u003ctd\u003eThe OpenSubtitles hash of a local file: the file size plus the 64-bit little-endian words of the first 64 KiB and of the last 64 KiB, with wrap-around, as 16 lowercase hexadecimal digits. Mydea sends it only for files on this device.\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e\n\u003cp\u003eEach \u003ccode\u003eSubtitleCandidate\u003c/code\u003e:\u003c/p\u003e\n\u003ctable\u003e\n\u003cthead\u003e\n\u003ctr\u003e\n\u003cth\u003eField\u003c/th\u003e\n\u003cth\u003eType\u003c/th\u003e\n\u003cth\u003eMeaning\u003c/th\u003e\n\u003c/tr\u003e\n\u003c/thead\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003ccode\u003eid\u003c/code\u003e\u003c/td\u003e\n\u003ctd\u003etext\u003c/td\u003e\n\u003ctd\u003eRequired. Mydea sends it back to \u003ccode\u003efetch\u003c/code\u003e without a change.\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003ccode\u003elanguage\u003c/code\u003e\u003c/td\u003e\n\u003ctd\u003etext\u003c/td\u003e\n\u003ctd\u003eBCP 47 tag of the subtitle.\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003ccode\u003eformat\u003c/code\u003e\u003c/td\u003e\n\u003ctd\u003etext\u003c/td\u003e\n\u003ctd\u003e\u003ccode\u003esrt\u003c/code\u003e, \u003ccode\u003eass\u003c/code\u003e, \u003ccode\u003essa\u003c/code\u003e, \u003ccode\u003evtt\u003c/code\u003e, or \u003ccode\u003esub\u003c/code\u003e.\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003ccode\u003etitle\u003c/code\u003e\u003c/td\u003e\n\u003ctd\u003etext or \u003ccode\u003enull\u003c/code\u003e\u003c/td\u003e\n\u003ctd\u003eThe release name. The player shows it below the language.\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003ccode\u003ehearingImpaired\u003c/code\u003e\u003c/td\u003e\n\u003ctd\u003eboolean or \u003ccode\u003enull\u003c/code\u003e\u003c/td\u003e\n\u003ctd\u003eThe subtitle has sounds for the hearing impaired (SDH).\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003ccode\u003ehashMatch\u003c/code\u003e\u003c/td\u003e\n\u003ctd\u003eboolean or \u003ccode\u003enull\u003c/code\u003e\u003c/td\u003e\n\u003ctd\u003eThe site matched \u003ccode\u003efileHash\u003c/code\u003e. Mydea shows these rows first.\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003ccode\u003edownloads\u003c/code\u003e\u003c/td\u003e\n\u003ctd\u003enumber or \u003ccode\u003enull\u003c/code\u003e\u003c/td\u003e\n\u003ctd\u003eThe download count of the site.\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003ccode\u003escore\u003c/code\u003e\u003c/td\u003e\n\u003ctd\u003enumber or \u003ccode\u003enull\u003c/code\u003e\u003c/td\u003e\n\u003ctd\u003e0 to 1. Orders the rows of your provider.\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e\n\u003cp\u003eMydea sorts the merged rows: hash match first, then the order of \u003ccode\u003elanguages\u003c/code\u003e, then \u003ccode\u003escore\u003c/code\u003e, then \u003ccode\u003edownloads\u003c/code\u003e. A provider that fails is left out; the other providers still show their rows.\u003c/p\u003e\n\u003ch2 id=\"fetch-handler\"\u003e\u003ccode\u003efetch\u003c/code\u003e handler\u003c/h2\u003e\n\u003cp\u003eThe handler receives \u003ccode\u003e{ id }\u003c/code\u003e and returns a \u003ccode\u003eSubtitleFile\u003c/code\u003e.\u003c/p\u003e\n\u003ctable\u003e\n\u003cthead\u003e\n\u003ctr\u003e\n\u003cth\u003eField\u003c/th\u003e\n\u003cth\u003eType\u003c/th\u003e\n\u003cth\u003eMeaning\u003c/th\u003e\n\u003c/tr\u003e\n\u003c/thead\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003ccode\u003eformat\u003c/code\u003e\u003c/td\u003e\n\u003ctd\u003etext\u003c/td\u003e\n\u003ctd\u003eThe format of the file. Missing means the \u003ccode\u003eformat\u003c/code\u003e of the row.\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003ccode\u003edata\u003c/code\u003e\u003c/td\u003e\n\u003ctd\u003etext\u003c/td\u003e\n\u003ctd\u003eThe file content.\u003c/td\u003e\n\u003c/tr\u003e\n\u003ctr\u003e\n\u003ctd\u003e\u003ccode\u003ebase64\u003c/code\u003e\u003c/td\u003e\n\u003ctd\u003eboolean\u003c/td\u003e\n\u003ctd\u003e\u003ccode\u003etrue\u003c/code\u003e when \u003ccode\u003edata\u003c/code\u003e is Base64, for binary or non-UTF-8 content.\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e\n\u003cp\u003eAfter the download, Mydea:\u003c/p\u003e\n\u003col\u003e\n\u003cli\u003eWrites the file into its subtitle cache. The file stays with the item (each episode has its own files) and appears again the next time the user plays the same item. Clearing all caches removes it.\u003c/li\u003e\n\u003cli\u003eDetects the languages of the text. A Chinese file takes the detected script (Simplified or Traditional), because the tags of subtitle sites are often wrong. A text with two languages becomes a bilingual subtitle.\u003c/li\u003e\n\u003cli\u003eShows the service name as the title of the subtitle in the player menu.\u003c/li\u003e\n\u003c/ol\u003e\n\u003ch2 id=\"errors\"\u003eErrors\u003c/h2\u003e\n\u003cp\u003eThrow \u003ccode\u003enew Error(\u0026quot;text\u0026quot;)\u003c/code\u003e for a message that the user must read, such as a reached download limit. Use \u003ccode\u003e_mydea.fail(\u0026quot;unauthorized\u0026quot;)\u003c/code\u003e for a key or session that the site refuses, and \u003ccode\u003e_mydea.fail(\u0026quot;rateLimited\u0026quot;, message, { retryAfterSecs })\u003c/code\u003e when the site limits the rate. See \u003ca href=\"/documents/extension-basics/#rules-for-coding-agents\"\u003eExtension basics\u003c/a\u003e.\u003c/p\u003e\n")</script><script>self.__VINEXT_RSC_CHUNKS__=self.__VINEXT_RSC_CHUNKS__||[];self.__VINEXT_RSC_CHUNKS__.push("1:[\"$\",\"div\",null,{\"className\":\"edition docs-page locale-en\",\"children\":[[\"$\",\"$L6\",null,{\"current\":\"documents\",\"children\":[\"$\",\"a\",null,{\"aria-label\":\"GitHub\",\"className\":\"github-link\",\"href\":\"https://github.com/janlay/mydea-community\",\"rel\":\"noreferrer\",\"target\":\"_blank\",\"children\":[[\"$\",\"img\",null,{\"alt\":\"\",\"src\":\"/images/github-mark.png\"}],[\"$\",\"span\",null,{\"className\":\"github-link__label\",\"children\":\"GitHub\"}],[\"$\",\"span\",null,{\"aria-hidden\":\"true\",\"children\":\"↗\"}]]}]}],[\"$\",\"main\",null,{\"className\":\"docs-main\",\"children\":[[\"$\",\"aside\",null,{\"className\":\"docs-sidebar\",\"aria-label\":\"Documentation contents\",\"children\":[[\"$\",\"span\",null,{\"className\":\"edition-label\",\"children\":\"CONTENTS\"}],[[\"$\",\"div\",\"Using Mydea\",{\"className\":\"docs-group\",\"children\":[[\"$\",\"span\",null,{\"children\":\"Using Mydea\"}],[[\"$\",\"a\",\"installation\",{\"aria-current\":\"$undefined\",\"href\":\"/documents/installation/\",\"children\":\"Install Mydea\"}],[\"$\",\"a\",\"quick-setup\",{\"aria-current\":\"$undefined\",\"href\":\"/documents/quick-setup/\",\"children\":\"Quick setup\"}],[\"$\",\"a\",\"customizing\",{\"aria-current\":\"$undefined\",\"href\":\"/documents/customizing/\",\"children\":\"Customizing Mydea\"}]]]}],[\"$\",\"div\",\"Making and sharing\",{\"className\":\"docs-group\",\"children\":[[\"$\",\"span\",null,{\"children\":\"Making and sharing\"}],[[\"$\",\"a\",\"making-lists\",{\"aria-current\":\"$undefined\",\"href\":\"/documents/making-lists/\",\"children\":\"Make a List\"}],[\"$\",\"a\",\"sharing-pages\",{\"aria-current\":\"$undefined\",\"href\":\"/documents/sharing-pages/\",\"children\":\"Share a Page\"}],[\"$\",\"a\",\"submitting-to-community\",{\"aria-current\":\"$undefined\",\"href\":\"/documents/submitting-to-community/\",\"children\":\"Submit to the Community\"}],[\"$\",\"a\",\"subscribing-to-pages\",{\"aria-current\":\"$undefined\",\"href\":\"/documents/subscribing-to-pages/\",\"children\":\"Subscribe to a Page\"}]]]}],[\"$\",\"div\",\"Extension development\",{\"className\":\"docs-group\",\"children\":[[\"$\",\"span\",null,{\"children\":\"Extension development\"}],[[\"$\",\"a\",\"extension-basics\",{\"aria-current\":\"$undefined\",\"href\":\"/documents/extension-basics/\",\"children\":\"Extension development basics\"}],[\"$\",\"a\",\"queries-guide\",{\"aria-current\":\"$undefined\",\"href\":\"/documents/queries-guide/\",\"children\":\"Queries\"}],[\"$\",\"a\",\"search\",{\"aria-current\":\"$undefined\",\"href\":\"/documents/search/\",\"children\":\"Search\"}],[\"$\",\"a\",\"account-login\",{\"aria-current\":\"$undefined\",\"href\":\"/documents/account-login/\",\"children\":\"Account login\"}],[\"$\",\"a\",\"subtitles\",{\"aria-current\":\"page\",\"href\":\"/documents/subtitles/\",\"children\":\"Subtitles\"}]]]}]]]}],[[\"$\",\"article\",null,{\"className\":\"docs-content\",\"children\":[[\"$\",\"nav\",null,{\"aria-label\":\"Breadcrumb\",\"className\":\"docs-crumbs\",\"children\":[\"$\",\"ol\",null,{\"children\":[[\"$\",\"li\",null,{\"children\":[\"$\",\"$L7\",null,{\"href\":\"/\",\"children\":\"Mydea\"}]}],[\"$\",\"li\",null,{\"children\":[\"$\",\"$L7\",null,{\"href\":\"/documents/\",\"children\":\"Docs\"}]}],[\"$\",\"li\",null,{\"aria-current\":\"page\",\"children\":\"Subtitles\"}]]}]}],[\"$\",\"div\",null,{\"className\":\"docs-intro\",\"children\":[[\"$\",\"span\",null,{\"className\":\"edition-label\",\"children\":\"Extension development\"}],[\"$\",\"h1\",null,{\"children\":\"Subtitles\"}],[\"$\",\"p\",null,{\"children\":\"Declare capabilities.subtitles to add an online subtitle provider to the Mydea player, with the search and fetch handler contracts.\"}],[\"$\",\"time\",null,{\"dateTime\":\"2026-12-22\",\"children\":[\"Updated \",\"2026-12-22\"]}]]}],[\"$\",\"nav\",null,{\"aria-label\":\"On this page\",\"className\":\"docs-toc\",\"children\":[[\"$\",\"span\",null,{\"className\":\"edition-label\",\"children\":\"On this page\"}],[\"$\",\"ol\",null,{\"children\":[[\"$\",\"li\",\"rules\",{\"className\":\"$undefined\",\"children\":[\"$\",\"a\",null,{\"href\":\"#rules\",\"children\":\"Rules\"}]}],[\"$\",\"li\",\"search-handler\",{\"className\":\"$undefined\",\"children\":[\"$\",\"a\",null,{\"href\":\"#search-handler\",\"children\":\"search handler\"}]}],[\"$\",\"li\",\"fetch-handler\",{\"className\":\"$undefined\",\"children\":[\"$\",\"a\",null,{\"href\":\"#fetch-handler\",\"children\":\"fetch handler\"}]}],[\"$\",\"li\",\"errors\",{\"className\":\"$undefined\",\"children\":[\"$\",\"a\",null,{\"href\":\"#errors\",\"children\":\"Errors\"}]}]]}]]}],[\"$\",\"div\",null,{\"className\":\"docs-body\",\"dangerouslySetInnerHTML\":{\"__html\":\"$8\"}}]]}],\"$L9\"]]}],\"$La\"]}]\n")</script><script>self.__VINEXT_RSC_CHUNKS__=self.__VINEXT_RSC_CHUNKS__||[];self.__VINEXT_RSC_CHUNKS__.push("b:I[\"a7a9ba66e508\",[],\"Mark\",1]\n9:[\"$\",\"script\",null,{\"type\":\"application/ld+json\",\"dangerouslySetInnerHTML\":{\"__html\":\"{\\\"@context\\\":\\\"https://schema.org\\\",\\\"@graph\\\":[{\\\"@type\\\":\\\"TechArticle\\\",\\\"headline\\\":\\\"Subtitles\\\",\\\"description\\\":\\\"Declare capabilities.subtitles to add an online subtitle provider to the Mydea player, with the search and fetch handler contracts.\\\",\\\"dateModified\\\":\\\"2026-12-22\\\",\\\"url\\\":\\\"https://mydea.janlay.com/documents/subtitles/\\\",\\\"mainEntityOfPage\\\":\\\"https://mydea.janlay.com/documents/subtitles/\\\",\\\"inLanguage\\\":\\\"en\\\",\\\"publisher\\\":{\\\"@type\\\":\\\"Organization\\\",\\\"name\\\":\\\"Mydea\\\",\\\"url\\\":\\\"https://mydea.janlay.com/\\\"}},{\\\"@type\\\":\\\"BreadcrumbList\\\",\\\"itemListElement\\\":[{\\\"@type\\\":\\\"ListItem\\\",\\\"position\\\":1,\\\"name\\\":\\\"Mydea\\\",\\\"item\\\":\\\"https://mydea.janlay.com/\\\"},{\\\"@type\\\":\\\"ListItem\\\",\\\"position\\\":2,\\\"name\\\":\\\"Mydea Docs\\\",\\\"item\\\":\\\"https://mydea.janlay.com/documents/\\\"},{\\\"@type\\\":\\\"ListItem\\\",\\\"position\\\":3,\\\"name\\\":\\\"Subtitles\\\",\\\"item\\\":\\\"https://mydea.janlay.com/documents/subtitles/\\\"}]}]}\"}}]\na:[\"$\",\"footer\",null,{\"className\":\"site-footer\",\"children\":[[\"$\",\"$L7\",null,{\"className\":\"brand\",\"href\":\"/\",\"children\":[[\"$\",\"$Lb\",null,{}],[\"$\",\"span\",null,{\"children\":\"Mydea\"}]]}],[\"$\",\"a\",null,{\"className\":\"footer-privacy\",\"href\":\"/privacy/\",\"children\":\"Privacy\"}],[\"$\",\"a\",null,{\"className\":\"footer-privacy\",\"href\":\"/terms/\",\"children\":\"Terms\"}],[\"$\",\"a\",null,{\"className\":\"footer-privacy\",\"href\":\"/support/\",\"children\":\"Support\"}],[\"$\",\"a\",null,{\"className\":\"footer-privacy\",\"href\":\"/open-source/\",\"children\":\"Open Source\"}],[\"$\",\"span\",null,{\"children\":\"© 2026 MYDEA\"}]]}]\n")</script><script>self.__VINEXT_RSC_DONE__=true</script>
